@@ -25,16 +25,29 @@ const images = {
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState("home");
-const [hideHeader, setHideHeader] = useState(false);
+  const [hideHeader, setHideHeader] = useState(false);
+  const [isMobile, setIsMobile] = useState(
+    typeof window !== "undefined" ? window.innerWidth <= 768 : false
+  );
 
-React.useEffect(() => {
-  const handleScroll = () => {
-    setHideHeader(window.scrollY > 450);
-  };
+  React.useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 768);
+    };
 
-  window.addEventListener("scroll", handleScroll);
-  return () => window.removeEventListener("scroll", handleScroll);
-}, []);
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  React.useEffect(() => {
+    const handleScroll = () => {
+      setHideHeader(window.scrollY > 450);
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   const pageContent = useMemo(() => {
     switch (currentPage) {
@@ -61,16 +74,24 @@ React.useEffect(() => {
         currentPage={currentPage}
         setCurrentPage={setCurrentPage}
         hideHeader={hideHeader}
+        isMobile={isMobile}
       />
 
-      <TopButton />
+      <MobileBottomNav
+        currentPage={currentPage}
+        setCurrentPage={setCurrentPage}
+        isMobile={isMobile}
+      />
+
+      <TopButton isMobile={isMobile} />
       {pageContent}
       <Footer />
     </div>
   );
 }
 
-function Header({ currentPage, setCurrentPage, hideHeader }) {
+function Header({ currentPage, setCurrentPage, hideHeader, isMobile }) {
+  if (isMobile) return null;
   const navItems = [
     ["home", "Home"],
     ["about", "About"],
@@ -1200,10 +1221,43 @@ function TimelineItem({ year, image, label, text }) {
   );
 }
 
-function TopButton() {
+function MobileBottomNav({ currentPage, setCurrentPage, isMobile }) {
+  if (!isMobile) return null;
+
+  const navItems = [
+    ["home", "Home", "⌂"],
+    ["training", "Train", "◉"],
+    ["nutrition", "Food", "◆"],
+    ["progress", "Progress", "▣"],
+    ["contact", "Contact", "✉"],
+  ];
+
+  return (
+    <nav style={styles.mobileBottomNav}>
+      {navItems.map(([key, label, icon]) => (
+        <button
+          key={key}
+          onClick={() => {
+            setCurrentPage(key);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+          style={{
+            ...styles.mobileBottomNavButton,
+            ...(currentPage === key ? styles.mobileBottomNavButtonActive : {}),
+          }}
+        >
+          <span style={styles.mobileBottomNavIcon}>{icon}</span>
+          <span>{label}</span>
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+function TopButton({ isMobile }) {
   return (
     <button
-      style={styles.topButton}
+      style={isMobile ? styles.topButtonMobile : styles.topButton}
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
     >
       ↑ Top
@@ -1893,6 +1947,62 @@ homeTransformText: {
   bottom: "22px",
   zIndex: 30,
   padding: "11px 15px",
+  borderRadius: "999px",
+  border: "1px solid #d8d8d8",
+  backgroundColor: "#111111",
+  color: "#ffffff",
+  fontWeight: 700,
+  cursor: "pointer",
+  boxShadow: "0 8px 30px rgba(0,0,0,0.18)",
+},
+mobileBottomNav: {
+  position: "fixed",
+  left: "12px",
+  right: "12px",
+  bottom: "14px",
+  zIndex: 50,
+  backgroundColor: "rgba(255,255,255,0.96)",
+  border: "1px solid #dedede",
+  borderRadius: "24px",
+  padding: "8px",
+  boxShadow: "0 10px 35px rgba(0,0,0,0.18)",
+  display: "flex",
+  justifyContent: "space-between",
+  gap: "4px",
+},
+
+mobileBottomNavButton: {
+  border: "none",
+  backgroundColor: "transparent",
+  color: "#555555",
+  borderRadius: "18px",
+  padding: "8px 8px",
+  minWidth: 0,
+  flex: 1,
+  display: "grid",
+  justifyItems: "center",
+  gap: "3px",
+  fontSize: "11px",
+  fontWeight: 800,
+  cursor: "pointer",
+},
+
+mobileBottomNavButtonActive: {
+  backgroundColor: "#111111",
+  color: "#ffffff",
+},
+
+mobileBottomNavIcon: {
+  fontSize: "15px",
+  lineHeight: 1,
+},
+
+topButtonMobile: {
+  position: "fixed",
+  right: "18px",
+  bottom: "86px",
+  zIndex: 45,
+  padding: "10px 13px",
   borderRadius: "999px",
   border: "1px solid #d8d8d8",
   backgroundColor: "#111111",
