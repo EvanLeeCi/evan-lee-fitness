@@ -1421,16 +1421,16 @@ const styles = {
     padding: "0 24px 80px 24px",
   },
   pageIntro: {
-    padding: "70px 0 30px 0",
-    maxWidth: "760px",
-  },
+  padding: window.innerWidth <= 768 ? "34px 0 20px 0" : "70px 0 30px 0",
+  maxWidth: "760px",
+},
   pageTitle: {
-    margin: "12px 0",
-    fontSize: "42px",
-    lineHeight: 1.1,
-    color: "#111111",
-    fontWeight: 800,
-  },
+  margin: "12px 0",
+  fontSize: window.innerWidth <= 768 ? "34px" : "42px",
+  lineHeight: 1.1,
+  color: "#111111",
+  fontWeight: 800,
+},
   pageIntroText: {
     margin: 0,
     fontSize: "17px",
@@ -1486,10 +1486,11 @@ const styles = {
   },
   aboutTopRow: {
     display: "grid",
-    gridTemplateColumns: "1fr 1fr",
+    gridTemplateColumns:
+      window.innerWidth <= 768 ? "1fr" : "1fr 1fr",
     gap: "28px",
     alignItems: "start",
-  },
+},
   fourCardGrid: {
     display: "grid",
     gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))",
@@ -1571,13 +1572,19 @@ const styles = {
   },
   twoColumn: {
     display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+    gridTemplateColumns:
+      window.innerWidth <= 768
+        ? "1fr"
+        : "repeat(auto-fit, minmax(320px, 1fr))",
     gap: "28px",
     alignItems: "start",
   },
   twoColumnReverse: {
     display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+    gridTemplateColumns:
+    window.innerWidth <= 768
+      ? "1fr"
+      : "repeat(auto-fit, minmax(320px, 1fr))",
     gap: "28px",
     alignItems: "start",
   },
@@ -1588,14 +1595,15 @@ const styles = {
     marginTop: "8px",
   },
   imageCard: {
-    borderRadius: "28px",
-    backgroundColor: "#ececec",
-    backgroundSize: "cover",
-    backgroundPosition: "center",
-    position: "relative",
-    overflow: "hidden",
-    border: "1px solid #e6e6e6",
-  },
+  borderRadius: "28px",
+  backgroundColor: "#ececec",
+  backgroundSize: "cover",
+  backgroundPosition: "center",
+  position: "relative",
+  overflow: "hidden",
+  border: "1px solid #e6e6e6",
+  minHeight: window.innerWidth <= 768 ? "320px" : undefined,
+},
   imageOverlayLabel: {
   display: "none",
 },
@@ -1684,7 +1692,7 @@ const styles = {
     boxShadow: "0 8px 30px rgba(0,0,0,0.05)",
   },
   mealImage: {
-    height: "190px",
+    height: window.innerWidth <= 768 ? "145px" : "190px",
     borderRadius: "18px",
     backgroundColor: "#efefef",
     backgroundSize: "cover",
@@ -1692,6 +1700,7 @@ const styles = {
     position: "relative",
     overflow: "hidden",
     marginBottom: "16px",
+
   },
   smallNote: {
     marginTop: "10px",
@@ -1705,9 +1714,10 @@ const styles = {
   },
   timelineItem: {
     display: "grid",
-    gridTemplateColumns: "90px 1fr",
-    gap: "18px",
-    alignItems: "start",
+  gridTemplateColumns: window.innerWidth <= 768 ? "1fr" : "90px 1fr",
+  gap: window.innerWidth <= 768 ? "8px" : "18px",
+  alignItems: "start",
+
   },
   timelineYear: {
     fontWeight: 700,
@@ -1723,12 +1733,13 @@ const styles = {
   },
   timelineInner: {
     display: "grid",
-    gridTemplateColumns: "minmax(220px, 300px) 1fr",
+    gridTemplateColumns: window.innerWidth <= 768 ? "1fr" : "minmax(220px, 300px) 1fr",
     gap: "18px",
     alignItems: "start",
+
   },
   timelineImage: {
-    height: "210px",
+    height: window.innerWidth <= 768 ? "260px" : "210px",
     borderRadius: "18px",
     backgroundColor: "#efefef",
     backgroundSize: "cover",
@@ -1776,15 +1787,15 @@ const styles = {
     fontSize: "16px",
   },
   progressHero: {
-  backgroundColor: "#ffffff",
-  borderRadius: "28px",
-  padding: "24px",
-  border: "1px solid #e6e6e6",
-  boxShadow: "0 8px 30px rgba(0,0,0,0.05)",
-  display: "grid",
-  gridTemplateColumns: "1.2fr 0.8fr",
-  gap: "24px",
-  alignItems: "center",
+    backgroundColor: "#ffffff",
+    borderRadius: "28px",
+    padding: window.innerWidth <= 768 ? "18px" : "24px",
+    border: "1px solid #e6e6e6",
+    boxShadow: "0 8px 30px rgba(0,0,0,0.05)",
+    display: "grid",
+    gridTemplateColumns: window.innerWidth <= 768 ? "1fr" : "1.2fr 0.8fr",
+    gap: window.innerWidth <= 768 ? "18px" : "24px",
+    alignItems: "center",
 },
 
 progressHeroImages: {
@@ -1794,7 +1805,7 @@ progressHeroImages: {
 },
 
 progressHeroImage: {
-  height: "420px",
+  height: window.innerWidth <= 768 ? "260px" : "420px",
   borderRadius: "24px",
   backgroundColor: "#efefef",
   backgroundSize: "cover",
@@ -1840,7 +1851,7 @@ progressStripCard: {
 },
 
 progressStripImage: {
-  height: "210px",
+  height: window.innerWidth <= 768 ? "160px" : "210px",
   borderRadius: "20px",
   backgroundColor: "#efefef",
   backgroundSize: "cover",
@@ -1848,6 +1859,7 @@ progressStripImage: {
   position: "relative",
   overflow: "hidden",
   border: "1px solid #e6e6e6",
+
 },
 heroTextSimple: {
   maxWidth: "760px",
@@ -1865,7 +1877,7 @@ kickerWhite: {
 
 heroTitleWhite: {
   margin: "12px 0 8px 0",
-  fontSize: "88px",
+  fontSize: window.innerWidth <= 768 ? "52px" : "88px",
   lineHeight: 1,
   color: "#ffffff",
   fontWeight: 800,
@@ -1909,12 +1921,12 @@ homeTransformSection: {
 homeTransformContent: {
   backgroundColor: "#ffffff",
   borderRadius: "30px",
-  padding: "26px",
+  padding: window.innerWidth <= 768 ? "18px" : "26px",
   border: "1px solid #e6e6e6",
   boxShadow: "0 8px 30px rgba(0,0,0,0.05)",
   display: "grid",
-  gridTemplateColumns: "1.1fr 0.9fr",
-  gap: "28px",
+  gridTemplateColumns: window.innerWidth <= 768 ? "1fr" : "1.1fr 0.9fr",
+  gap: window.innerWidth <= 768 ? "18px" : "28px",
   alignItems: "center",
 },
 
@@ -1925,7 +1937,7 @@ homeTransformImages: {
 },
 
 homeTransformImage: {
-  height: "420px",
+  height: window.innerWidth <= 768 ? "240px" : "420px",
   borderRadius: "24px",
   backgroundColor: "#efefef",
   backgroundSize: "cover",
