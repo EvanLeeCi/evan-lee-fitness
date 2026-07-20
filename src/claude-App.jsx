@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 
 const images = {
   homeHero: "/images/hero-main.jpg",
@@ -83,7 +83,7 @@ export default function App() {
         isMobile={isMobile}
       />
 
-      <TopButton isMobile={isMobile} />
+      <TopButton isMobile={isMobile} currentPage={currentPage} />
       {pageContent}
       <Footer />
     </div>
@@ -264,9 +264,9 @@ function AboutPage() {
       <section style={styles.pageSection}>
         <div style={styles.aboutFlow}>
           <div style={styles.aboutTopRow}>
-            <ImageCard src={images.aboutMain} label="about-main.jpg" minHeight={430} />
+            <ImageCard src={images.aboutMain} label="about-main.jpg" minHeight="var(--about-main-image-height)" />
 
-            <div style={styles.longTextWrap}>
+            <div style={styles.aboutLongTextWrap}>
               <h3 style={styles.sectionTitle}>How it started</h3>
               <p style={styles.sectionText}>
                 I started when I was 17, still in high school. At the time, I didn’t really
@@ -288,7 +288,7 @@ function AboutPage() {
             </div>
           </div>
 
-          <div style={styles.longTextWrap}>
+          <div style={styles.aboutLongTextWrap}>
             <p style={styles.sectionText}>
               After that, I kept going back and forth — overeating, under-eating, trying
               different diets, and just learning everything the hard way.
@@ -323,9 +323,9 @@ function AboutPage() {
       </section>
 
       <section style={styles.pageSectionAlt}>
-        <div style={styles.storyBox}>
+        <div style={styles.aboutStoryBox}>
           <p style={styles.sectionEyebrow}>Why I made this site</p>
-          <div style={styles.longTextWrap}>
+          <div style={styles.aboutLongTextWrap}>
             <p style={styles.sectionText}>
               I made this site to put my passion out there and give back what I’ve learned.
             </p>
@@ -370,10 +370,26 @@ function AboutPage() {
               training does.
             </p>
           </div>
-          <ImageCard src={images.aboutMindset} label="about-mindset.jpg" minHeight={320} />
+          <ImageCard src={images.aboutMindset} label="about-mindset.jpg" minHeight="var(--about-mindset-image-height)" />
         </div>
       </section>
     </main>
+  );
+}
+
+function TrainingToggle({ open, onClick, openLabel, closedLabel }) {
+  return (
+    <button
+      type="button"
+      className="trainingToggle"
+      aria-expanded={open}
+      onClick={onClick}
+    >
+      <span>{open ? openLabel : closedLabel}</span>
+      <span className={`trainingChevron${open ? " isOpen" : ""}`} aria-hidden="true">
+        ⌄
+      </span>
+    </button>
   );
 }
 
@@ -388,6 +404,17 @@ function TrainingPage() {
     ["splits", "Split Ratings"],
   ];
 
+  const [open, setOpen] = useState({
+    howITrain: false,
+    philosophy: false,
+    splitWhy: false,
+    legs: false,
+    upper: false,
+    arms: false,
+  });
+
+  const toggle = (key) => setOpen((prev) => ({ ...prev, [key]: !prev[key] }));
+
   return (
     <main style={styles.pageMain}>
       <PageIntro
@@ -397,7 +424,7 @@ function TrainingPage() {
       />
 
       <section style={styles.quickNavWrap}>
-        <div style={styles.quickNav}>
+        <div style={styles.quickNav} className="trainingQuickNav">
           {sections.map(([id, label]) => (
             <a key={id} href={`#${id}`} style={styles.quickNavButton}>
               {label}
@@ -407,7 +434,7 @@ function TrainingPage() {
       </section>
 
       <section id="how-i-train" style={styles.pageSection}>
-        <div style={styles.twoColumn}>
+        <div style={styles.trainingWorkoutGrid}>
           <div>
             <p style={styles.sectionEyebrow}>Overview</p>
             <h3 style={styles.sectionTitle}>How I train</h3>
@@ -420,27 +447,42 @@ function TrainingPage() {
                 You need to train hard. You need to push close to failure. That’s where growth
                 actually happens.
               </p>
-              <p style={styles.sectionText}>
-                I focus on progressive overload — getting stronger over time, whether that’s
-                more weight, more reps, or better control.
-              </p>
-              <p style={styles.sectionText}>
-                Form is important, but I’m not saying you need perfect form on every single
-                rep. On those last reps, it’s okay to struggle a little, maybe even use a bit
-                of body English — that’s part of pushing intensity.
-              </p>
-              <p style={styles.sectionText}>
-                But at the same time, don’t lose the point. You still need to focus on the
-                contraction, the stretch, and actually feeling the muscle work.
-              </p>
-              <p style={styles.sectionText}>
-                I like staying in the 6–8 rep range for most of my sets because it lets me
-                train with high intensity. But honestly, reps don’t matter as much as people
-                think. What matters is being intentional and giving maximum effort.
-              </p>
+              <div className={`trainingCollapsible${open.howITrain ? " isOpen" : ""}`}>
+                <p style={styles.sectionText}>
+                  I focus on progressive overload — getting stronger over time, whether that’s
+                  more weight, more reps, or better control.
+                </p>
+                <p style={styles.sectionText}>
+                  Form is important, but I’m not saying you need perfect form on every single
+                  rep. On those last reps, it’s okay to struggle a little, maybe even use a bit
+                  of body English — that’s part of pushing intensity.
+                </p>
+                <p style={styles.sectionText}>
+                  But at the same time, don’t lose the point. You still need to focus on the
+                  contraction, the stretch, and actually feeling the muscle work.
+                </p>
+                <p style={styles.sectionText}>
+                  I like staying in the 6–8 rep range for most of my sets because it lets me
+                  train with high intensity. But honestly, reps don’t matter as much as people
+                  think. What matters is being intentional and giving maximum effort.
+                </p>
+              </div>
             </div>
+            <TrainingToggle
+              open={open.howITrain}
+              onClick={() => toggle("howITrain")}
+              openLabel="Show less"
+              closedLabel="Read more"
+            />
           </div>
-          <ImageCard src={images.trainingOverview} label="training-overview.jpg" minHeight={550} />
+          <ImageCard
+            src={images.trainingOverview}
+            label="training-overview.jpg"
+            minHeight="var(--training-image-height-overview)"
+            position="var(--training-image-pos-overview)"
+            aspect="var(--training-image-aspect-overview)"
+            maxHeight="var(--training-image-max-overview)"
+          />
         </div>
       </section>
 
@@ -452,19 +494,27 @@ function TrainingPage() {
             I usually aim for 3 sets of 6–10 reps, starting my first set closer to 10, then
             pushing heavier into the 6–8 range.
           </p>
-          <p style={styles.sectionText}>
-            My goal is to train hard and push close to failure. I don’t just move weight — I
-            try to actually feel the muscle working.
-          </p>
-          <p style={styles.sectionText}>
-            I also don’t overcomplicate things. Good form, intensity, and consistency matter
-            way more than doing a bunch of random exercises.
-          </p>
-          <p style={styles.sectionText}>
-            And one thing I always stand by: Don’t skip your cardio. Even on a bulk, 10
-            minutes is enough — just do something. I like running outside when I can, but if
-            I’m short on time I’ll just hit a quick mile on the treadmill.
-          </p>
+          <div className={`trainingCollapsible${open.philosophy ? " isOpen" : ""}`}>
+            <p style={styles.sectionText}>
+              My goal is to train hard and push close to failure. I don’t just move weight — I
+              try to actually feel the muscle working.
+            </p>
+            <p style={styles.sectionText}>
+              I also don’t overcomplicate things. Good form, intensity, and consistency matter
+              way more than doing a bunch of random exercises.
+            </p>
+            <p style={styles.sectionText}>
+              And one thing I always stand by: Don’t skip your cardio. Even on a bulk, 10
+              minutes is enough — just do something. I like running outside when I can, but if
+              I’m short on time I’ll just hit a quick mile on the treadmill.
+            </p>
+          </div>
+          <TrainingToggle
+            open={open.philosophy}
+            onClick={() => toggle("philosophy")}
+            openLabel="Show less"
+            closedLabel="Read more"
+          />
         </div>
       </section>
 
@@ -476,11 +526,19 @@ function TrainingPage() {
             I run a Lower → Upper → Arms/Cardio split, then repeat, with Sunday as a full rest
             day.
           </p>
-          <p style={styles.sectionText}>
-            There’s a reason I put legs first. By placing legs between upper and arms, I avoid
-            arm fatigue carrying into my upper body day. That way I can go into upper days as
-            fresh as possible and perform better.
-          </p>
+          <div className={`trainingCollapsible${open.splitWhy ? " isOpen" : ""}`}>
+            <p style={styles.sectionText}>
+              There’s a reason I put legs first. By placing legs between upper and arms, I avoid
+              arm fatigue carrying into my upper body day. That way I can go into upper days as
+              fresh as possible and perform better.
+            </p>
+          </div>
+          <TrainingToggle
+            open={open.splitWhy}
+            onClick={() => toggle("splitWhy")}
+            openLabel="Hide"
+            closedLabel="Why this order?"
+          />
           <div style={styles.weekGrid}>
             <SmallInfoCard title="Monday" text="Legs" />
             <SmallInfoCard title="Tuesday" text="Upper" />
@@ -496,7 +554,7 @@ function TrainingPage() {
       </section>
 
       <section id="legs" style={styles.pageSectionAlt}>
-        <div style={styles.twoColumn}>
+        <div style={styles.trainingWorkoutGrid}>
           <div>
             <p style={styles.sectionEyebrow}>Leg day</p>
             <h3 style={styles.sectionTitle}>Base leg day</h3>
@@ -504,33 +562,58 @@ function TrainingPage() {
               I usually start with a warm-up on the treadmill to get blood flowing, stretch a
               bit, and get ready. Then I go straight into a pressing movement.
             </p>
-            <p style={styles.sectionText}>
-              I’m a big believer that squats are one of the best exercises, but I understand
-              not everyone’s body is built for them. If squats don’t work for you, a hack
-              squat or leg press is still a solid option.
-            </p>
-            <BulletList
-              items={[
-                "Squats or hack squat / leg press",
-                "Leg extensions — 3 sets of 6–10",
-                "Leg curls — 3 sets of 6–10",
-                "Roman chair extensions for lower back and glutes",
-                "Adductors when I feel like adding extra work",
-              ]}
+            <div className={`trainingCollapsible${open.legs ? " isOpen" : ""}`}>
+              <p style={styles.sectionText}>
+                I’m a big believer that squats are one of the best exercises, but I understand
+                not everyone’s body is built for them. If squats don’t work for you, a hack
+                squat or leg press is still a solid option.
+              </p>
+              <BulletList
+                items={[
+                  "Squats or hack squat / leg press",
+                  "Leg extensions — 3 sets of 6–10",
+                  "Leg curls — 3 sets of 6–10",
+                  "Roman chair extensions for lower back and glutes",
+                  "Adductors when I feel like adding extra work",
+                ]}
+              />
+              <p style={styles.sectionText}>
+                Since I’m also somewhat athletic, I may add plyometrics too, but that’s more
+                optional. I’ll throw in things like RDLs or Bulgarian split squats here and
+                there, but this is what built my legs.
+              </p>
+            </div>
+            <TrainingToggle
+              open={open.legs}
+              onClick={() => toggle("legs")}
+              openLabel="Hide Workout"
+              closedLabel="View Workout"
             />
-            <p style={styles.sectionText}>
-              Since I’m also somewhat athletic, I may add plyometrics too, but that’s more
-              optional. I’ll throw in things like RDLs or Bulgarian split squats here and
-              there, but this is what built my legs.
-            </p>
           </div>
-          <ImageCard src={images.trainingLegs} label="training-legs.jpg" minHeight={550} />
+          <ImageCard
+            src={images.trainingLegs}
+            label="training-legs.jpg"
+            minHeight="var(--training-image-height-legs)"
+            position="var(--training-image-pos-legs)"
+            aspect="var(--training-image-aspect-legs)"
+            maxHeight="var(--training-image-max-legs)"
+            caption="Leg Day"
+          />
         </div>
       </section>
 
       <section id="upper" style={styles.pageSection}>
         <div style={styles.twoColumnReverse}>
-          <ImageCard src={images.trainingUpper} label="training-upper.jpg" minHeight={600} />
+          <ImageCard
+            src={images.trainingUpper}
+            label="training-upper.jpg"
+            minHeight="var(--training-image-height-upper)"
+            position="var(--training-image-pos-upper)"
+            aspect="var(--training-image-aspect-upper)"
+            maxHeight="var(--training-image-max-upper)"
+            caption="Upper Body"
+            style={{ order: "var(--training-upper-image-order)" }}
+          />
           <div>
             <p style={styles.sectionEyebrow}>Upper body</p>
             <h3 style={styles.sectionTitle}>Chest, back, and extras</h3>
@@ -538,49 +621,57 @@ function TrainingPage() {
               For upper body, I like to do 3 chest movements and 3 back movements, and I
               rotate which one I start with.
             </p>
-            <p style={styles.sectionText}>
-              For example: Tuesday I might start with chest. Friday I might start with back.
-            </p>
-            <div style={styles.dualListGrid}>
-              <div>
-                <h4 style={styles.miniHeading}>Chest</h4>
-                <BulletList
-                  items={[
-                    "Cable fly or pec deck — 3 sets",
-                    "Low to high cable fly — 2 sets",
-                    "Incline press, usually Smith machine, or dips with a forward lean",
-                  ]}
-                />
+            <div className={`trainingCollapsible${open.upper ? " isOpen" : ""}`}>
+              <p style={styles.sectionText}>
+                For example: Tuesday I might start with chest. Friday I might start with back.
+              </p>
+              <div style={styles.dualListGrid}>
+                <div>
+                  <h4 style={styles.miniHeading}>Chest</h4>
+                  <BulletList
+                    items={[
+                      "Cable fly or pec deck — 3 sets",
+                      "Low to high cable fly — 2 sets",
+                      "Incline press, usually Smith machine, or dips with a forward lean",
+                    ]}
+                  />
+                </div>
+                <div>
+                  <h4 style={styles.miniHeading}>Back</h4>
+                  <BulletList
+                    items={[
+                      "T-bar rows — 3 sets",
+                      "Single-arm low to high row — 3 sets",
+                      "Lat pulldown — 3 sets",
+                    ]}
+                  />
+                </div>
               </div>
-              <div>
-                <h4 style={styles.miniHeading}>Back</h4>
-                <BulletList
-                  items={[
-                    "T-bar rows — 3 sets",
-                    "Single-arm low to high row — 3 sets",
-                    "Lat pulldown — 3 sets",
-                  ]}
-                />
-              </div>
+              <h4 style={styles.miniHeading}>Shoulders and extras</h4>
+              <BulletList
+                items={[
+                  "Cable lateral raises",
+                  "Rear delt cable flys",
+                  "Shrugs for traps",
+                ]}
+              />
+              <p style={styles.sectionText}>
+                I know it sounds like a lot, but I stay efficient. Depending on the day, I’m
+                usually in the gym for about 40 minutes to 1 hour 20 minutes.
+              </p>
             </div>
-            <h4 style={styles.miniHeading}>Shoulders and extras</h4>
-            <BulletList
-              items={[
-                "Cable lateral raises",
-                "Rear delt cable flys",
-                "Shrugs for traps",
-              ]}
+            <TrainingToggle
+              open={open.upper}
+              onClick={() => toggle("upper")}
+              openLabel="Hide Workout"
+              closedLabel="View Workout"
             />
-            <p style={styles.sectionText}>
-              I know it sounds like a lot, but I stay efficient. Depending on the day, I’m
-              usually in the gym for about 40 minutes to 1 hour 20 minutes.
-            </p>
           </div>
         </div>
       </section>
 
       <section id="arms" style={styles.pageSectionAlt}>
-        <div style={styles.twoColumn}>
+        <div style={styles.trainingWorkoutGrid}>
           <div>
             <p style={styles.sectionEyebrow}>Arms + cardio</p>
             <h3 style={styles.sectionTitle}>My fake rest day</h3>
@@ -589,36 +680,52 @@ function TrainingPage() {
               because I like to do cable crunches, and if your arms are already cooked it’s
               harder to do them well.
             </p>
-            <div style={styles.dualListGrid}>
-              <div>
-                <h4 style={styles.miniHeading}>Abs + biceps</h4>
-                <BulletList
-                  items={[
-                    "Cable crunches — 3 hard sets",
-                    "Cable curls — 3 sets",
-                    "Machine preacher curls — 2 sets",
-                    "Reverse curls",
-                  ]}
-                />
+            <div className={`trainingCollapsible${open.arms ? " isOpen" : ""}`}>
+              <div style={styles.dualListGrid}>
+                <div>
+                  <h4 style={styles.miniHeading}>Abs + biceps</h4>
+                  <BulletList
+                    items={[
+                      "Cable crunches — 3 hard sets",
+                      "Cable curls — 3 sets",
+                      "Machine preacher curls — 2 sets",
+                      "Reverse curls",
+                    ]}
+                  />
+                </div>
+                <div>
+                  <h4 style={styles.miniHeading}>Triceps + shoulders</h4>
+                  <BulletList
+                    items={[
+                      "V-bar pushdowns — 3 sets",
+                      "Single-arm cable extensions — 3 sets",
+                      "Lateral raises — 2 hard sets",
+                      "Forearms on cables optional",
+                    ]}
+                  />
+                </div>
               </div>
-              <div>
-                <h4 style={styles.miniHeading}>Triceps + shoulders</h4>
-                <BulletList
-                  items={[
-                    "V-bar pushdowns — 3 sets",
-                    "Single-arm cable extensions — 3 sets",
-                    "Lateral raises — 2 hard sets",
-                    "Forearms on cables optional",
-                  ]}
-                />
-              </div>
+              <p style={styles.sectionText}>
+                Then I finish with cardio. And one thing I believe: abs aren’t just made in the
+                kitchen — you still have to train them.
+              </p>
             </div>
-            <p style={styles.sectionText}>
-              Then I finish with cardio. And one thing I believe: abs aren’t just made in the
-              kitchen — you still have to train them.
-            </p>
+            <TrainingToggle
+              open={open.arms}
+              onClick={() => toggle("arms")}
+              openLabel="Hide Workout"
+              closedLabel="View Workout"
+            />
           </div>
-          <ImageCard src={images.trainingArms} label="training-arms.jpg" minHeight={600} />
+          <ImageCard
+            src={images.trainingArms}
+            label="training-arms.jpg"
+            minHeight="var(--training-image-height-arms)"
+            position="var(--training-image-pos-arms)"
+            aspect="var(--training-image-aspect-arms)"
+            maxHeight="var(--training-image-max-arms)"
+            caption="Arms + Cardio"
+          />
         </div>
       </section>
 
@@ -637,6 +744,7 @@ function TrainingPage() {
             title="Upper / Lower"
             rating="10/10"
             text="This is what I run now, and honestly I think it’s one of the best splits for most people."
+            highlight
           />
           <RatingCard
             title="Full Body"
@@ -663,7 +771,119 @@ function TrainingPage() {
   );
 }
 
+function NutritionToggle({ open, onClick, openLabel, closedLabel, variant }) {
+  return (
+    <button
+      type="button"
+      className={`nutritionToggle${variant === "onImage" ? " nutritionToggle--onImage" : ""}`}
+      aria-expanded={open}
+      onClick={onClick}
+    >
+      <span>{open ? openLabel : closedLabel}</span>
+      <span className={`nutritionChevron${open ? " isOpen" : ""}`} aria-hidden="true">
+        ⌄
+      </span>
+    </button>
+  );
+}
+
+function NutritionHero({ open, onToggle }) {
+  return (
+    <div
+      style={{
+        ...styles.nutritionHero,
+        backgroundImage: `linear-gradient(180deg, rgba(0,0,0,0.42) 0%, rgba(0,0,0,0.58) 100%), url(${images.nutritionMain})`,
+      }}
+    >
+      <div style={styles.nutritionHeroContent}>
+        <p style={styles.nutritionHeroEyebrow}>Approach</p>
+        <h3 style={styles.nutritionHeroTitle}>Simple and realistic</h3>
+        <div style={styles.nutritionHeroTextWrap}>
+          <p style={styles.nutritionHeroText}>
+            I keep my nutrition pretty simple: higher carbs, higher protein, and lower
+            fats.
+          </p>
+          <p style={styles.nutritionHeroText}>
+            Carbs are not the enemy — they’re actually one of the biggest things that fuel
+            your body, your workouts, and your energy throughout the day.
+          </p>
+          <div className={`nutritionCollapsible${open ? " isOpen" : ""}`}>
+            <p style={styles.nutritionHeroText}>
+              I aim for about 1g of protein per pound of body weight, and honestly I usually
+              overshoot that, which isn’t a bad thing.
+            </p>
+            <p style={styles.nutritionHeroText}>
+              I don’t always track my carbs unless I’m really dialed in, but I naturally
+              keep them high because I know how much they help my performance.
+            </p>
+            <p style={styles.nutritionHeroText}>
+              For fats, I usually keep them around 30–50g, especially when I’m trying to
+              stay lean. I’ve noticed that when I eat higher fats, I start to feel sluggish
+              and just not as good overall. That being said, fats will naturally go up more
+              when I’m bulking.
+            </p>
+          </div>
+        </div>
+        <div style={styles.nutritionHeroChipRow}>
+          <span style={styles.nutritionHeroChip}>High carb</span>
+          <span style={styles.nutritionHeroChip}>~1g protein / lb</span>
+          <span style={styles.nutritionHeroChip}>30–50g fats</span>
+        </div>
+        <NutritionToggle
+          open={open}
+          onClick={onToggle}
+          openLabel="Show less"
+          closedLabel="Read more"
+          variant="onImage"
+        />
+      </div>
+    </div>
+  );
+}
+
+function NutritionPhaseCard({ image, label, phase, details, meals, open, onToggle }) {
+  return (
+    <div style={styles.nutritionPhaseCard}>
+      <ImageCard
+        src={image}
+        label={label}
+        minHeight="var(--nutrition-phase-image-height)"
+        aspect="var(--nutrition-phase-image-aspect)"
+        maxHeight="var(--nutrition-phase-image-max)"
+        position="var(--nutrition-phase-image-pos)"
+        caption={phase}
+      />
+      <h4 style={styles.cardTitle}>{phase}</h4>
+      <div style={styles.nutritionPhaseMacros}>
+        {details.map((d) => (
+          <span key={d} style={styles.nutritionMacroChip}>
+            {d}
+          </span>
+        ))}
+      </div>
+      <div className={`nutritionCollapsible${open ? " isOpen" : ""}`}>
+        <BulletList items={meals} />
+      </div>
+      <NutritionToggle
+        open={open}
+        onClick={onToggle}
+        openLabel="Hide Full Day"
+        closedLabel="See Full Day"
+      />
+    </div>
+  );
+}
+
 function NutritionPage() {
+  const [open, setOpen] = useState({
+    approach: false,
+    cutting: false,
+    maintenance: false,
+    bulking: false,
+  });
+
+  const toggle = (key) => setOpen((prev) => ({ ...prev, [key]: !prev[key] }));
+
   return (
     <main style={styles.pageMain}>
       <PageIntro
@@ -673,37 +893,7 @@ function NutritionPage() {
       />
 
       <section style={styles.pageSection}>
-        <div style={styles.twoColumn}>
-          <div>
-            <p style={styles.sectionEyebrow}>Approach</p>
-            <h3 style={styles.sectionTitle}>Simple and realistic</h3>
-            <div style={styles.longTextWrap}>
-              <p style={styles.sectionText}>
-                I keep my nutrition pretty simple: higher carbs, higher protein, and lower
-                fats.
-              </p>
-              <p style={styles.sectionText}>
-                Carbs are not the enemy — they’re actually one of the biggest things that fuel
-                your body, your workouts, and your energy throughout the day.
-              </p>
-              <p style={styles.sectionText}>
-                I aim for about 1g of protein per pound of body weight, and honestly I usually
-                overshoot that, which isn’t a bad thing.
-              </p>
-              <p style={styles.sectionText}>
-                I don’t always track my carbs unless I’m really dialed in, but I naturally
-                keep them high because I know how much they help my performance.
-              </p>
-              <p style={styles.sectionText}>
-                For fats, I usually keep them around 30–50g, especially when I’m trying to
-                stay lean. I’ve noticed that when I eat higher fats, I start to feel sluggish
-                and just not as good overall. That being said, fats will naturally go up more
-                when I’m bulking.
-              </p>
-            </div>
-          </div>
-          <ImageCard src={images.nutritionMain} label="nutrition-main.jpg" minHeight={550} />
-        </div>
+        <NutritionHero open={open.approach} onToggle={() => toggle("approach")} />
       </section>
 
       <section style={styles.pageSectionAlt}>
@@ -711,20 +901,37 @@ function NutritionPage() {
           <div>
             <p style={styles.sectionEyebrow}>Stats & phases</p>
             <h3 style={styles.sectionTitle}>Current stats</h3>
-            <BulletList
-              items={[
-                "Height: 5’8",
-                "Weight: usually around 165–175 lbs",
-                "Leaner side: around 165",
-                "Maintenance weight: around 170",
-              ]}
-            />
+            <div style={styles.nutritionStatGrid}>
+              <div style={styles.nutritionStatItem}>
+                <p style={styles.nutritionStatLabel}>Height</p>
+                <p style={styles.nutritionStatValue}>5’8</p>
+              </div>
+              <div style={styles.nutritionStatItem}>
+                <p style={styles.nutritionStatLabel}>Weight</p>
+                <p style={styles.nutritionStatValue}>165–175 lbs</p>
+              </div>
+              <div style={styles.nutritionStatItem}>
+                <p style={styles.nutritionStatLabel}>Leaner side</p>
+                <p style={styles.nutritionStatValue}>~165</p>
+              </div>
+              <div style={styles.nutritionStatItem}>
+                <p style={styles.nutritionStatLabel}>Maintenance</p>
+                <p style={styles.nutritionStatValue}>~170</p>
+              </div>
+            </div>
             <p style={styles.sectionText}>
               My weight fluctuates depending on what phase I’m in, but I’ve learned how to
               control it based on my goals.
             </p>
           </div>
-          <ImageCard src={images.nutritionFoods} label="nutrition-foods.jpg" minHeight={280} />
+          <ImageCard
+            src={images.nutritionFoods}
+            label="nutrition-foods.jpg"
+            minHeight="var(--nutrition-foods-image-height)"
+            aspect="var(--nutrition-foods-image-aspect)"
+            maxHeight="var(--nutrition-foods-image-max)"
+            position="var(--nutrition-foods-image-pos)"
+          />
         </div>
       </section>
 
@@ -740,10 +947,19 @@ function NutritionPage() {
           />
           <InfoCard
             title="Main Foods"
-            text="Rice, chicken, eggs, potatoes, oatmeal, fruit, ground turkey, and cottage cheese are some of my staples."
+            chips={[
+              "Rice",
+              "Chicken",
+              "Eggs",
+              "Potatoes",
+              "Oatmeal",
+              "Fruit",
+              "Ground turkey",
+              "Cottage cheese",
+            ]}
           />
         </div>
-        <div style={styles.storyBoxCompact}>
+        <div style={styles.nutritionCallout}>
           <p style={styles.sectionText}>
             When I’m cutting hard, I’ll switch from rice to potatoes more often. They help me
             feel more full while staying lower in calories, which makes it easier to stay
@@ -758,7 +974,7 @@ function NutritionPage() {
           <h3 style={styles.sectionTitle}>Days of eating by phase</h3>
         </div>
         <div style={styles.mealGrid}>
-          <MealCard
+          <NutritionPhaseCard
             image={images.meal1}
             label="meal-1.jpg"
             phase="Cutting Phase"
@@ -773,8 +989,10 @@ function NutritionPage() {
               "Meal 2: Russet potatoes 250g, egg whites 200g",
               "Meal 3: Chicken breast 150g, potatoes 200g, whole eggs 2 large",
             ]}
+            open={open.cutting}
+            onToggle={() => toggle("cutting")}
           />
-          <MealCard
+          <NutritionPhaseCard
             image={images.meal2}
             label="meal-2.jpg"
             phase="Maintenance Phase"
@@ -789,8 +1007,10 @@ function NutritionPage() {
               "Meal 2: Tilapia 150g, eggs 2 large, egg whites 150g",
               "Meal 3: Cottage cheese 200g, chicken gizzard 120g",
             ]}
+            open={open.maintenance}
+            onToggle={() => toggle("maintenance")}
           />
-          <MealCard
+          <NutritionPhaseCard
             image={images.meal3}
             label="meal-3.jpg"
             phase="Bulking Phase"
@@ -807,6 +1027,8 @@ function NutritionPage() {
               "Meal 4: Ground turkey 75g, brown rice 75g, chicken nuggets 150g",
               "Meal 5: Eggs 1 large",
             ]}
+            open={open.bulking}
+            onToggle={() => toggle("bulking")}
           />
         </div>
         <div style={styles.heroButtonsRow}>
@@ -828,38 +1050,73 @@ function ProgressPage() {
       year: "2020",
       image: images.progress2020,
       label: "progress-2020.jpg",
+      imagePosition: "center",
+      summary: "Before I took training seriously",
       text: "This was before I even took the gym seriously. I was around 180 lbs, overweight, and not confident in how I looked. I didn’t feel like myself, and I knew something had to change. At this point, I didn’t really have a plan — just the realization that I didn’t want to stay like this.",    },
     {
       year: "2021",
       image: images.progress2021,
       label: "progress-2021.jpg",
+      imagePosition: "center",
+      summary: "Building consistency and better habits",
       text: "This is when I actually started taking the gym seriously. I was still learning a lot and didn’t have everything figured out, but I started building better habits. I began focusing more on lifting, getting stronger, and being consistent. This was the first time I really saw real progress.",    },
     {
       year: "2022",
       image: images.progress2022,
       label: "progress-2022.jpg",
+      imagePosition: "center",
+      summary: "Getting stronger and seeing real progress",
       text: "This is when I actually started taking the gym seriously. I was still learning a lot and didn’t have everything figured out, but I started building better habits. I began focusing more on lifting, getting stronger, and being consistent. This was the first time I really saw real progress.",    },
     {
       year: "2023",
       image: images.progress2023,
       label: "progress-2023.jpg",
+      imagePosition: "center",
+      summary: "Getting lean, but losing balance",
       text: "This year was a mix of progress and mistakes. I got lean again and looked good physically, but I started realizing that chasing being shredded all the time isn’t sustainable. I also had moments where I overdid things and lost balance. This is where I started understanding that fitness is more than just how you look.",    },
     {
       year: "2024",
       image: images.progress2024,
       label: "progress-2024.jpg",
+      imagePosition: "center",
+      summary: "Disciplined while still enjoying life",
       text: "This was one of my better years overall. I leaned out for graduation and felt confident in my body. I was active, training consistently, and actually enjoying the process more. This year taught me that you can be disciplined while still living your life and not being overly strict.",    },
     {
       year: "2025",
       image: images.progress2025,
       label: "progress-2025.jpg",
+      imagePosition: "center",
+      summary: "Bigger and stronger, but pushed the bulk too far",
       text: "This year I pushed a bulk harder than before. I gained size and strength, but I also took it too far and ended up around 190 lbs. I felt bigger, but not as athletic or comfortable. This was a big lesson that more weight isn’t always better if you lose control of your habits.",    },
     {
       year: "2026",
       image: images.progress2026,
       label: "progress-2026.jpg",
+      imagePosition: "center",
+      summary: "Leaner, stronger, and more balanced",
       text: "This is where I’m at now. Around 165 lbs, leaner, stronger, and more disciplined. I’m not perfect, but I’ve learned how to stay more balanced. Instead of going to extremes, I’m focused on steady progress, staying consistent, and improving the right way.",    },
   ];
+
+  const [selectedYear, setSelectedYear] = useState(() => {
+    if (typeof window !== "undefined") {
+      const match = window.location.hash.match(/^#year-(\d{4})$/);
+      if (match && timelineItems.some((item) => item.year === match[1])) {
+        return match[1];
+      }
+    }
+    return timelineItems[0].year;
+  });
+
+  useEffect(() => {
+    const syncFromHash = () => {
+      const match = window.location.hash.match(/^#year-(\d{4})$/);
+      if (match && timelineItems.some((item) => item.year === match[1])) {
+        setSelectedYear(match[1]);
+      }
+    };
+    window.addEventListener("hashchange", syncFromHash);
+    return () => window.removeEventListener("hashchange", syncFromHash);
+  }, []);
 
   return (
     <main style={styles.pageMain}>
@@ -897,17 +1154,25 @@ function ProgressPage() {
       </section>
 
       <section style={styles.progressButtonSection}>
-        <div style={styles.progressYearButtons}>
+        <div style={styles.progressYearButtons} className="progressSelectorRow">
           <a href="#progress-top" style={styles.progressYearButton}>Top</a>
           {timelineItems.map((item) => (
-            <a key={item.year} href={`#year-${item.year}`} style={styles.progressYearButton}>
+            <a
+              key={item.year}
+              href={`#year-${item.year}`}
+              onClick={() => setSelectedYear(item.year)}
+              style={{
+                ...styles.progressYearButton,
+                ...(item.year === selectedYear ? styles.progressYearButtonActive : null),
+              }}
+            >
               {item.year}
             </a>
           ))}
         </div>
       </section>
 
-      <section style={styles.pageSection}>
+      <section style={{ ...styles.pageSection, display: "var(--progress-strip-section-display)" }}>
         <div style={styles.sectionHeadingWrap}>
           <p style={styles.sectionEyebrow}>Full transformation</p>
           <h3 style={styles.sectionTitle}>Year by year</h3>
@@ -924,19 +1189,53 @@ function ProgressPage() {
         </div>
       </section>
 
-      <section style={styles.pageSection}>
+      <section style={{ ...styles.pageSection, paddingBottom: "var(--progress-timeline-bottom-pad)" }}>
         <div style={styles.timelineWrap}>
           {timelineItems.map((item) => (
-            <div id={`year-${item.year}`} key={item.year} style={styles.timelineItem}>
-              <div style={styles.timelineYear}>{item.year}</div>
-              <div style={styles.timelineCard}>
-                <div style={styles.timelineInner}>
-                  <div style={{ ...styles.timelineImage, backgroundImage: `url(${item.image})` }}>
-                    <div style={styles.imageOverlayLabel}>{item.label}</div>
+            <div
+              id={`year-${item.year}`}
+              key={item.year}
+              className={`progressYearCard${item.year === selectedYear ? " isActive" : ""}`}
+            >
+              <div style={styles.timelineItem}>
+                <div style={styles.timelineYear}>{item.year}</div>
+                <div style={styles.timelineCard}>
+                  {/* Desktop: original image-beside-full-paragraph layout, untouched. Hidden on mobile. */}
+                  <div className="progressDesktopLayout">
+                    <div style={styles.timelineInner}>
+                      <div
+                        style={{
+                          ...styles.timelineImage,
+                          backgroundImage: `url(${item.image})`,
+                          backgroundPosition: item.imagePosition || "center",
+                        }}
+                      >
+                        <div style={styles.imageOverlayLabel}>{item.label}</div>
+                      </div>
+                      <div>
+                        <h4 style={styles.cardTitle}>{item.year}</h4>
+                        <p style={styles.cardText}>{item.text}</p>
+                      </div>
+                    </div>
                   </div>
-                  <div>
-                    <h4 style={styles.cardTitle}>{item.year}</h4>
-                    <p style={styles.cardText}>{item.text}</p>
+
+                  {/* Mobile: portrait photo floats left, year + full paragraph wrap   */}
+                  {/* around it in normal text flow, then continue full-width once     */}
+                  {/* the text passes the bottom of the photo. Hidden on desktop.       */}
+                  <div className="progressMobileLayout">
+                    <div style={styles.progressMobileStory}>
+                      <div
+                        style={{
+                          ...styles.progressMobileImage,
+                          backgroundImage: `url(${item.image})`,
+                          backgroundPosition: item.imagePosition || "center",
+                        }}
+                      >
+                        <div style={styles.imageOverlayLabel}>{item.label}</div>
+                      </div>
+                      <h4 style={styles.cardTitle}>{item.year}</h4>
+                      <p style={styles.cardText}>{item.text}</p>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -945,7 +1244,7 @@ function ProgressPage() {
         </div>
       </section>
 
-      <section style={styles.pageSectionAlt}>
+      <section style={{ ...styles.pageSectionAlt, paddingBottom: "var(--progress-lessons-bottom-pad)" }}>
         <div style={styles.storyBox}>
           <p style={styles.sectionEyebrow}>What I learned</p>
           <BulletList
@@ -980,7 +1279,7 @@ function MindsetPage() {
         <div style={styles.twoColumn}>
           <div>
             <p style={styles.sectionEyebrow}>What it takes</p>
-            <div style={styles.longTextWrap}>
+            <div style={styles.mindsetLongTextWrap}>
               <p style={styles.sectionText}>
                 Achieving any goal comes down to discipline. Before you get your dream
                 physique, before you hit that PR you’ve been chasing, you have to be locked in
@@ -1002,21 +1301,24 @@ function MindsetPage() {
               </p>
             </div>
           </div>
-          <ImageCard src={images.mindsetMain} label="mindset-main.jpg" minHeight={560} />
+          <ImageCard src={images.mindsetMain} label="mindset-main.jpg" minHeight="var(--mindset-main-image-height)" />
         </div>
       </section>
 
       <section style={styles.pageSectionAlt}>
         <div style={styles.threeCardGrid}>
           <InfoCard
+            variant="mindset"
             title="It’s bigger than the gym"
             text="The gym is just a stepping stone. It builds discipline, character, drive, and hunger to be better."
           />
           <InfoCard
+            variant="mindset"
             title="Consistency over motivation"
             text="There have been countless days where I wasn’t motivated at all, but I still showed up. That’s what matters."
           />
           <InfoCard
+            variant="mindset"
             title="When life hits"
             text="You don’t need to be perfect — you just need to keep going. And if you want it bad enough, you’ll find a way."
           />
@@ -1095,7 +1397,7 @@ function ContactPage() {
       </section>
 
       <section style={styles.pageSectionAlt}>
-        <div style={styles.storyBox}>
+        <div style={styles.contactStoryBox}>
           <p style={styles.sectionEyebrow}>Work with me</p>
           <p style={styles.sectionText}>
             I’m building this platform not just to share my story, but to help others with
@@ -1129,10 +1431,29 @@ function PageIntro({ eyebrow, title, text }) {
   );
 }
 
-function ImageCard({ src, label, minHeight = 320 }) {
+function ImageCard({
+  src,
+  label,
+  minHeight = 320,
+  position = "center",
+  caption,
+  aspect,
+  maxHeight,
+  style,
+}) {
   return (
-    <div style={{ ...styles.imageCard, minHeight, backgroundImage: `url(${src})` }}>
+    <div
+      style={{
+        ...styles.imageCard,
+        minHeight,
+        backgroundPosition: position,
+        ...(aspect ? { aspectRatio: aspect, maxHeight: maxHeight || "none" } : null),
+        ...style,
+        backgroundImage: `url(${src})`,
+      }}
+    >
       <div style={styles.imageOverlayLabel}>{label}</div>
+      {caption && <div className="imageCaption">{caption}</div>}
     </div>
   );
 }
@@ -1149,11 +1470,21 @@ function ActionCard({ title, text, buttonLabel, onClick }) {
   );
 }
 
-function InfoCard({ title, text }) {
+function InfoCard({ title, text, variant, chips }) {
   return (
-    <div style={styles.infoCard}>
+    <div style={variant === "mindset" ? styles.mindsetInfoCard : styles.infoCard}>
       <h4 style={styles.cardTitle}>{title}</h4>
-      <p style={styles.cardText}>{text}</p>
+      {chips ? (
+        <div style={styles.nutritionFoodChips}>
+          {chips.map((chip) => (
+            <span key={chip} style={styles.nutritionFoodChip}>
+              {chip}
+            </span>
+          ))}
+        </div>
+      ) : (
+        <p style={styles.cardText}>{text}</p>
+      )}
     </div>
   );
 }
@@ -1167,9 +1498,12 @@ function SmallInfoCard({ title, text }) {
   );
 }
 
-function RatingCard({ title, rating, text }) {
+function RatingCard({ title, rating, text, highlight }) {
   return (
-    <div style={styles.infoCard}>
+    <div
+      style={highlight ? { ...styles.ratingCard, ...styles.ratingCardHighlight } : styles.ratingCard}
+    >
+      {highlight && <p style={styles.ratingEyebrow}>What I run</p>}
       <p style={styles.rating}>{rating}</p>
       <h4 style={styles.cardTitle}>{title}</h4>
       <p style={styles.cardText}>{text}</p>
@@ -1254,7 +1588,9 @@ function MobileBottomNav({ currentPage, setCurrentPage, isMobile }) {
   );
 }
 
-function TopButton({ isMobile }) {
+function TopButton({ isMobile, currentPage }) {
+  if (isMobile && currentPage === "progress") return null;
+
   return (
     <button
       style={isMobile ? styles.topButtonMobile : styles.topButton}
@@ -1269,7 +1605,7 @@ function Footer() {
   return (
     <footer style={styles.footer}>
       <p style={styles.footerText}>Evan Lee Fitness</p>
-      <p style={styles.footerSubtext}>Built with discipline and consistency.</p>
+      <p style={styles.footerSubtext}>Built with discipline and consistency. Version 3</p>
     </footer>
   );
 }
@@ -1413,7 +1749,7 @@ const styles = {
   section: {
     maxWidth: "1180px",
     margin: "0 auto",
-    padding: "80px 24px",
+    padding: "var(--home-explore-padding)",
   },
   pageMain: {
     maxWidth: "1180px",
@@ -1421,12 +1757,12 @@ const styles = {
     padding: "0 24px 80px 24px",
   },
   pageIntro: {
-  padding: window.innerWidth <= 768 ? "34px 0 20px 0" : "70px 0 30px 0",
+  padding: "var(--page-intro-padding)",
   maxWidth: "760px",
 },
   pageTitle: {
   margin: "12px 0",
-  fontSize: window.innerWidth <= 768 ? "34px" : "42px",
+  fontSize: "var(--page-title-size)",
   lineHeight: 1.1,
   color: "#111111",
   fontWeight: 800,
@@ -1479,6 +1815,14 @@ const styles = {
     display: "grid",
     gap: "14px",
   },
+  aboutLongTextWrap: {
+    display: "grid",
+    gap: "var(--about-long-text-gap)",
+  },
+  mindsetLongTextWrap: {
+    display: "grid",
+    gap: "var(--mindset-long-text-gap)",
+  },
   aboutFlow: {
     display: "flex",
     flexDirection: "column",
@@ -1486,8 +1830,7 @@ const styles = {
   },
   aboutTopRow: {
     display: "grid",
-    gridTemplateColumns:
-      window.innerWidth <= 768 ? "1fr" : "1fr 1fr",
+    gridTemplateColumns: "var(--about-top-row-columns)",
     gap: "28px",
     alignItems: "start",
 },
@@ -1509,13 +1852,13 @@ const styles = {
   actionCard: {
     backgroundColor: "#ffffff",
     borderRadius: "24px",
-    padding: "24px",
+    padding: "var(--action-card-padding)",
     border: "1px solid #e6e6e6",
     boxShadow: "0 8px 30px rgba(0,0,0,0.05)",
     display: "flex",
     flexDirection: "column",
     justifyContent: "space-between",
-    minHeight: "220px",
+    minHeight: "var(--action-card-min-height)",
   },
   infoCard: {
     backgroundColor: "#ffffff",
@@ -1525,11 +1868,40 @@ const styles = {
     boxShadow: "0 8px 30px rgba(0,0,0,0.05)",
     minHeight: "190px",
   },
+  ratingCard: {
+    backgroundColor: "#ffffff",
+    borderRadius: "24px",
+    padding: "var(--training-rating-padding)",
+    border: "1px solid #e6e6e6",
+    boxShadow: "0 8px 30px rgba(0,0,0,0.05)",
+    minHeight: "var(--training-rating-min-height)",
+  },
+  ratingCardHighlight: {
+    border: "1px solid #111111",
+  },
+  ratingEyebrow: {
+    margin: "0 0 6px 0",
+    fontSize: "11px",
+    fontWeight: 700,
+    textTransform: "uppercase",
+    letterSpacing: "0.8px",
+    color: "#111111",
+  },
+  mindsetInfoCard: {
+    backgroundColor: "#ffffff",
+    borderRadius: "24px",
+    padding: "var(--mindset-info-card-padding)",
+    border: "1px solid #e6e6e6",
+    boxShadow: "0 8px 30px rgba(0,0,0,0.05)",
+    minHeight: "var(--mindset-info-card-minheight)",
+  },
   smallInfoCard: {
     backgroundColor: "#fafafa",
     borderRadius: "18px",
-    padding: "18px",
+    padding: "var(--training-small-info-padding)",
     border: "1px solid #ededed",
+    minWidth: "var(--training-small-info-min-width)",
+    flex: "var(--training-small-info-flex)",
   },
   smallInfoTitle: {
     margin: 0,
@@ -1563,29 +1935,33 @@ const styles = {
     alignSelf: "flex-start",
   },
   rating: {
-    margin: 0,
-    fontSize: "14px",
+    display: "inline-block",
+    margin: "0 0 8px 0",
+    fontSize: "13px",
     fontWeight: 700,
-    color: "#777777",
+    color: "#555555",
     textTransform: "uppercase",
-    letterSpacing: "1px",
+    letterSpacing: "0.6px",
+    padding: "4px 10px",
+    borderRadius: "999px",
+    backgroundColor: "#f4f4f4",
   },
   twoColumn: {
     display: "grid",
-    gridTemplateColumns:
-      window.innerWidth <= 768
-        ? "1fr"
-        : "repeat(auto-fit, minmax(320px, 1fr))",
+    gridTemplateColumns: "var(--two-column-columns)",
     gap: "28px",
     alignItems: "start",
   },
   twoColumnReverse: {
     display: "grid",
-    gridTemplateColumns:
-    window.innerWidth <= 768
-      ? "1fr"
-      : "repeat(auto-fit, minmax(320px, 1fr))",
-    gap: "28px",
+    gridTemplateColumns: "var(--two-column-reverse-columns)",
+    gap: "var(--training-workout-gap)",
+    alignItems: "start",
+  },
+  trainingWorkoutGrid: {
+    display: "grid",
+    gridTemplateColumns: "var(--two-column-columns)",
+    gap: "var(--training-workout-gap)",
     alignItems: "start",
   },
   dualListGrid: {
@@ -1602,7 +1978,7 @@ const styles = {
   position: "relative",
   overflow: "hidden",
   border: "1px solid #e6e6e6",
-  minHeight: window.innerWidth <= 768 ? "320px" : undefined,
+  minHeight: "var(--image-card-min-height)",
 },
   imageOverlayLabel: {
   display: "none",
@@ -1611,6 +1987,24 @@ const styles = {
     backgroundColor: "#ffffff",
     borderRadius: "28px",
     padding: "28px",
+    border: "1px solid #e6e6e6",
+    boxShadow: "0 8px 30px rgba(0,0,0,0.05)",
+    display: "grid",
+    gap: "14px",
+  },
+  aboutStoryBox: {
+    backgroundColor: "#ffffff",
+    borderRadius: "28px",
+    padding: "var(--about-storybox-padding)",
+    border: "1px solid #e6e6e6",
+    boxShadow: "0 8px 30px rgba(0,0,0,0.05)",
+    display: "grid",
+    gap: "14px",
+  },
+  contactStoryBox: {
+    backgroundColor: "#ffffff",
+    borderRadius: "28px",
+    padding: "var(--contact-storybox-padding)",
     border: "1px solid #e6e6e6",
     boxShadow: "0 8px 30px rgba(0,0,0,0.05)",
     display: "grid",
@@ -1625,39 +2019,44 @@ const styles = {
     marginTop: "18px",
   },
   quickNavWrap: {
-    position: "relative",
-    zIndex: 1,
+    position: "var(--training-quicknav-position)",
+    top: "var(--training-quicknav-top)",
+    zIndex: 5,
     marginBottom: "18px",
   },
   quickNav: {
     display: "flex",
-    flexWrap: "wrap",
-    gap: "10px",
+    flexWrap: "var(--training-quicknav-wrap)",
+    overflowX: "var(--training-quicknav-overflow)",
+    gap: "var(--training-quicknav-gap)",
     backgroundColor: "rgba(247,247,247,0.96)",
-    padding: "10px 0",
+    padding: "var(--training-quicknav-pad)",
   },
   quickNavButton: {
-    padding: "10px 14px",
+    padding: "var(--training-quicknav-btn-padding)",
     borderRadius: "999px",
     backgroundColor: "#ffffff",
     border: "1px solid #dddddd",
     color: "#111111",
     textDecoration: "none",
     fontWeight: 600,
-    fontSize: "14px",
+    fontSize: "var(--training-quicknav-btn-font)",
+    flexShrink: 0,
   },
   infoPanel: {
     backgroundColor: "#ffffff",
     borderRadius: "28px",
-    padding: "28px",
+    padding: "var(--training-panel-padding)",
     border: "1px solid #e6e6e6",
     boxShadow: "0 8px 30px rgba(0,0,0,0.05)",
   },
   weekGrid: {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))",
-    gap: "14px",
-    margin: "20px 0",
+    display: "var(--training-week-grid-display)",
+    gridTemplateColumns: "var(--training-week-grid-columns)",
+    flexWrap: "var(--training-week-grid-wrap)",
+    overflowX: "var(--training-week-grid-overflow)",
+    gap: "var(--training-week-grid-gap)",
+    margin: "var(--training-week-grid-margin)",
   },
   miniHeading: {
     margin: "14px 0 8px 0",
@@ -1684,6 +2083,139 @@ const styles = {
     gap: "24px",
     alignItems: "center",
   },
+  nutritionHero: {
+    position: "relative",
+    borderRadius: "var(--nutrition-hero-radius)",
+    minHeight: "var(--nutrition-hero-min-height)",
+    backgroundSize: "cover",
+    backgroundPosition: "var(--nutrition-hero-pos)",
+    display: "flex",
+    alignItems: "flex-end",
+    overflow: "hidden",
+    border: "1px solid #e6e6e6",
+  },
+  nutritionHeroContent: {
+    maxWidth: "640px",
+    padding: "var(--nutrition-hero-padding)",
+  },
+  nutritionHeroEyebrow: {
+    margin: 0,
+    fontSize: "12px",
+    textTransform: "uppercase",
+    letterSpacing: "1.8px",
+    color: "rgba(255,255,255,0.85)",
+    fontWeight: 700,
+  },
+  nutritionHeroTitle: {
+    margin: "10px 0 12px 0",
+    fontSize: "30px",
+    lineHeight: 1.2,
+    color: "#ffffff",
+    fontWeight: 700,
+  },
+  nutritionHeroTextWrap: {
+    display: "grid",
+    gap: "12px",
+  },
+  nutritionHeroText: {
+    margin: 0,
+    fontSize: "16px",
+    lineHeight: 1.7,
+    color: "rgba(255,255,255,0.92)",
+  },
+  nutritionHeroChipRow: {
+    display: "flex",
+    flexWrap: "wrap",
+    gap: "8px",
+    marginTop: "16px",
+  },
+  nutritionHeroChip: {
+    display: "inline-block",
+    padding: "8px 14px",
+    borderRadius: "999px",
+    backgroundColor: "rgba(255,255,255,0.92)",
+    fontSize: "13px",
+    fontWeight: 600,
+    color: "#222222",
+  },
+  nutritionMacroRow: {
+    display: "flex",
+    flexWrap: "wrap",
+    gap: "8px",
+    margin: "16px 0 4px 0",
+  },
+  nutritionMacroChip: {
+    display: "inline-block",
+    padding: "8px 14px",
+    borderRadius: "999px",
+    backgroundColor: "#f4f4f4",
+    fontSize: "13px",
+    fontWeight: 600,
+    color: "#333333",
+  },
+  nutritionStatGrid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(2, 1fr)",
+    gap: "10px",
+    margin: "14px 0",
+  },
+  nutritionStatItem: {
+    padding: "var(--nutrition-stat-padding)",
+    borderRadius: "14px",
+    backgroundColor: "#fafafa",
+    border: "1px solid #ededed",
+  },
+  nutritionStatLabel: {
+    margin: 0,
+    fontSize: "12px",
+    color: "#777777",
+    textTransform: "uppercase",
+    letterSpacing: "0.5px",
+    fontWeight: 700,
+  },
+  nutritionStatValue: {
+    margin: "4px 0 0 0",
+    fontSize: "16px",
+    fontWeight: 700,
+    color: "#111111",
+  },
+  nutritionFoodChips: {
+    display: "flex",
+    flexWrap: "wrap",
+    gap: "8px",
+    marginTop: "10px",
+  },
+  nutritionFoodChip: {
+    display: "inline-block",
+    padding: "7px 13px",
+    borderRadius: "999px",
+    backgroundColor: "#f4f4f4",
+    fontSize: "13px",
+    fontWeight: 600,
+    color: "#333333",
+    border: "1px solid #ededed",
+  },
+  nutritionCallout: {
+    backgroundColor: "#ffffff",
+    borderRadius: "16px",
+    padding: "var(--nutrition-callout-padding)",
+    border: "1px solid #e6e6e6",
+    borderLeft: "4px solid #111111",
+    marginTop: "18px",
+  },
+  nutritionPhaseCard: {
+    backgroundColor: "#ffffff",
+    borderRadius: "24px",
+    padding: "18px",
+    border: "1px solid #e6e6e6",
+    boxShadow: "0 8px 30px rgba(0,0,0,0.05)",
+  },
+  nutritionPhaseMacros: {
+    display: "flex",
+    flexWrap: "wrap",
+    gap: "6px",
+    margin: "10px 0",
+  },
   mealCard: {
     backgroundColor: "#ffffff",
     borderRadius: "24px",
@@ -1692,7 +2224,7 @@ const styles = {
     boxShadow: "0 8px 30px rgba(0,0,0,0.05)",
   },
   mealImage: {
-    height: window.innerWidth <= 768 ? "145px" : "190px",
+    height: "var(--meal-image-height)",
     borderRadius: "18px",
     backgroundColor: "#efefef",
     backgroundSize: "cover",
@@ -1714,8 +2246,8 @@ const styles = {
   },
   timelineItem: {
     display: "grid",
-  gridTemplateColumns: window.innerWidth <= 768 ? "1fr" : "90px 1fr",
-  gap: window.innerWidth <= 768 ? "8px" : "18px",
+  gridTemplateColumns: "var(--timeline-item-columns)",
+  gap: "var(--timeline-item-gap)",
   alignItems: "start",
 
   },
@@ -1723,26 +2255,45 @@ const styles = {
     fontWeight: 700,
     fontSize: "22px",
     paddingTop: "14px",
+    display: "var(--progress-timeline-year-display)",
   },
   timelineCard: {
     backgroundColor: "#ffffff",
     borderRadius: "24px",
-    padding: "18px",
+    padding: "var(--progress-timeline-card-padding)",
     border: "1px solid #e6e6e6",
     boxShadow: "0 8px 30px rgba(0,0,0,0.05)",
   },
   timelineInner: {
     display: "grid",
-    gridTemplateColumns: window.innerWidth <= 768 ? "1fr" : "minmax(220px, 300px) 1fr",
-    gap: "18px",
+    gridTemplateColumns: "var(--timeline-inner-columns)",
+    gap: "var(--progress-timeline-inner-gap)",
     alignItems: "start",
 
   },
   timelineImage: {
-    height: window.innerWidth <= 768 ? "260px" : "210px",
+    height: "var(--progress-timeline-image-height)",
     borderRadius: "18px",
     backgroundColor: "#efefef",
     backgroundSize: "cover",
+    backgroundRepeat: "no-repeat",
+    backgroundPosition: "center",
+    position: "relative",
+    overflow: "hidden",
+  },
+  progressMobileStory: {
+    display: "flow-root",
+  },
+  progressMobileImage: {
+    float: "left",
+    width: "var(--progress-mobile-image-width)",
+    height: "var(--progress-mobile-image-height)",
+    marginRight: "16px",
+    marginBottom: "10px",
+    borderRadius: "17px",
+    backgroundColor: "#efefef",
+    backgroundSize: "cover",
+    backgroundRepeat: "no-repeat",
     backgroundPosition: "center",
     position: "relative",
     overflow: "hidden",
@@ -1755,7 +2306,7 @@ const styles = {
   contactCard: {
     backgroundColor: "#ffffff",
     borderRadius: "28px",
-    padding: "28px",
+    padding: "var(--contact-card-padding)",
     border: "1px solid #e6e6e6",
     boxShadow: "0 8px 30px rgba(0,0,0,0.05)",
   },
@@ -1777,7 +2328,7 @@ const styles = {
   },
   footer: {
     borderTop: "1px solid #e6e6e6",
-    padding: "28px 24px 34px 24px",
+    padding: "var(--footer-padding)",
     textAlign: "center",
     backgroundColor: "#ffffff",
   },
@@ -1789,12 +2340,12 @@ const styles = {
   progressHero: {
     backgroundColor: "#ffffff",
     borderRadius: "28px",
-    padding: window.innerWidth <= 768 ? "18px" : "24px",
+    padding: "var(--progress-hero-padding)",
     border: "1px solid #e6e6e6",
     boxShadow: "0 8px 30px rgba(0,0,0,0.05)",
     display: "grid",
-    gridTemplateColumns: window.innerWidth <= 768 ? "1fr" : "1.2fr 0.8fr",
-    gap: window.innerWidth <= 768 ? "18px" : "24px",
+    gridTemplateColumns: "var(--progress-hero-columns)",
+    gap: "var(--progress-hero-gap)",
     alignItems: "center",
 },
 
@@ -1805,7 +2356,7 @@ progressHeroImages: {
 },
 
 progressHeroImage: {
-  height: window.innerWidth <= 768 ? "260px" : "420px",
+  height: "var(--progress-hero-image-height)",
   borderRadius: "24px",
   backgroundColor: "#efefef",
   backgroundSize: "cover",
@@ -1820,13 +2371,15 @@ progressHeroText: {
 },
 
 progressButtonSection: {
-  padding: "6px 0 18px 0",
+  padding: "6px 0 var(--progress-selector-margin-bottom) 0",
 },
 
 progressYearButtons: {
   display: "flex",
-  flexWrap: "wrap",
+  flexWrap: "var(--progress-selector-wrap)",
+  overflowX: "var(--progress-selector-overflow)",
   gap: "10px",
+  paddingRight: "var(--progress-selector-trailing-pad)",
 },
 
 progressYearButton: {
@@ -1838,6 +2391,13 @@ progressYearButton: {
   textDecoration: "none",
   fontWeight: 700,
   fontSize: "14px",
+  flexShrink: 0,
+},
+
+progressYearButtonActive: {
+  backgroundColor: "#111111",
+  borderColor: "#111111",
+  color: "#ffffff",
 },
 
 progressImageStrip: {
@@ -1851,7 +2411,7 @@ progressStripCard: {
 },
 
 progressStripImage: {
-  height: window.innerWidth <= 768 ? "160px" : "210px",
+  height: "var(--progress-strip-image-height)",
   borderRadius: "20px",
   backgroundColor: "#efefef",
   backgroundSize: "cover",
@@ -1863,7 +2423,7 @@ progressStripImage: {
 },
 heroTextSimple: {
   maxWidth: "760px",
-  paddingLeft: "20px",
+  paddingLeft: "var(--hero-text-left-padding)",
 },
 
 kickerWhite: {
@@ -1877,7 +2437,7 @@ kickerWhite: {
 
 heroTitleWhite: {
   margin: "12px 0 8px 0",
-  fontSize: window.innerWidth <= 768 ? "52px" : "88px",
+  fontSize: "var(--hero-title-size)",
   lineHeight: 1,
   color: "#ffffff",
   fontWeight: 800,
@@ -1885,7 +2445,7 @@ heroTitleWhite: {
 
 heroTaglineWhite: {
   margin: "0 0 24px 0",
-  fontSize: "28px",
+  fontSize: "var(--hero-tagline-size)",
   fontWeight: 700,
   color: "#ffffff",
 },
@@ -1915,18 +2475,18 @@ secondaryButtonWhite: {
 homeTransformSection: {
   maxWidth: "1180px",
   margin: "0 auto",
-  padding: "70px 24px 10px 24px",
+  padding: "var(--home-transform-section-padding)",
 },
 
 homeTransformContent: {
   backgroundColor: "#ffffff",
   borderRadius: "30px",
-  padding: window.innerWidth <= 768 ? "18px" : "26px",
+  padding: "var(--home-transform-padding)",
   border: "1px solid #e6e6e6",
   boxShadow: "0 8px 30px rgba(0,0,0,0.05)",
   display: "grid",
-  gridTemplateColumns: window.innerWidth <= 768 ? "1fr" : "1.1fr 0.9fr",
-  gap: window.innerWidth <= 768 ? "18px" : "28px",
+  gridTemplateColumns: "var(--home-transform-columns)",
+  gap: "var(--home-transform-gap)",
   alignItems: "center",
 },
 
@@ -1937,7 +2497,7 @@ homeTransformImages: {
 },
 
 homeTransformImage: {
-  height: window.innerWidth <= 768 ? "240px" : "420px",
+  height: "var(--home-transform-image-height)",
   borderRadius: "24px",
   backgroundColor: "#efefef",
   backgroundSize: "cover",
@@ -1971,7 +2531,7 @@ mobileBottomNav: {
   position: "fixed",
   left: "12px",
   right: "12px",
-  bottom: "14px",
+  bottom: "max(14px, env(safe-area-inset-bottom))",
   zIndex: 50,
   backgroundColor: "rgba(255,255,255,0.96)",
   border: "1px solid #dedede",
@@ -2012,7 +2572,7 @@ mobileBottomNavIcon: {
 topButtonMobile: {
   position: "fixed",
   right: "18px",
-  bottom: "86px",
+  bottom: "calc(86px + env(safe-area-inset-bottom))",
   zIndex: 45,
   padding: "10px 13px",
   borderRadius: "999px",

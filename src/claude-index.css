@@ -1,0 +1,635 @@
+:root {
+  --text: #6b6375;
+  --text-h: #08060d;
+  --bg: #fff;
+  --border: #e5e4e7;
+  --code-bg: #f4f3ec;
+  --accent: #aa3bff;
+  --accent-bg: rgba(170, 59, 255, 0.1);
+  --accent-border: rgba(170, 59, 255, 0.5);
+  --social-bg: rgba(244, 243, 236, 0.5);
+  --shadow:
+    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+
+  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --mono: ui-monospace, Consolas, monospace;
+
+  font: 18px/145% var(--sans);
+  letter-spacing: 0.18px;
+  color-scheme: light dark;
+  color: var(--text);
+  background: var(--bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  @media (max-width: 1024px) {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #9ca3af;
+    --text-h: #f3f4f6;
+    --bg: #16171d;
+    --border: #2e303a;
+    --code-bg: #1f2028;
+    --accent: #c084fc;
+    --accent-bg: rgba(192, 132, 252, 0.15);
+    --accent-border: rgba(192, 132, 252, 0.5);
+    --social-bg: rgba(47, 48, 58, 0.5);
+    --shadow:
+      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+  }
+
+  #social .button-icon {
+    filter: invert(1) brightness(2);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Responsive tokens for Evan Lee Fitness (App.jsx inline styles)      */
+/* These replace the old frozen `window.innerWidth` checks that were   */
+/* baked into the styles object at module-load time. Same values as    */
+/* before — this just makes them reactive to real viewport changes     */
+/* (resize, rotation, DevTools device mode) via an actual media query. */
+/* Desktop values are the defaults; the media query below overrides    */
+/* them for viewports <= 768px, matching the app's existing breakpoint.*/
+/* ------------------------------------------------------------------ */
+:root {
+  --page-intro-padding: 70px 0 30px 0;
+  --page-title-size: 42px;
+  --about-top-row-columns: 1fr 1fr;
+  --two-column-columns: repeat(auto-fit, minmax(320px, 1fr));
+  --two-column-reverse-columns: repeat(auto-fit, minmax(320px, 1fr));
+  --image-card-min-height: unset;
+  --meal-image-height: 190px;
+  --timeline-item-columns: 90px 1fr;
+  --timeline-item-gap: 18px;
+  --timeline-inner-columns: minmax(220px, 300px) 1fr;
+  --timeline-image-height: 210px;
+  --progress-hero-padding: 24px;
+  --progress-hero-columns: 1.2fr 0.8fr;
+  --progress-hero-gap: 24px;
+  --progress-hero-image-height: 420px;
+  --progress-strip-image-height: 210px;
+  --hero-title-size: 88px;
+  --home-transform-padding: 26px;
+  --home-transform-columns: 1.1fr 0.9fr;
+  --home-transform-gap: 28px;
+  --home-transform-image-height: 420px;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --page-intro-padding: 34px 0 20px 0;
+    --page-title-size: 34px;
+    --about-top-row-columns: 1fr;
+    --two-column-columns: 1fr;
+    --two-column-reverse-columns: 1fr;
+    --image-card-min-height: 320px;
+    --meal-image-height: 145px;
+    --timeline-item-columns: 1fr;
+    --timeline-item-gap: 8px;
+    --timeline-inner-columns: 1fr;
+    --timeline-image-height: 260px;
+    --progress-hero-padding: 18px;
+    --progress-hero-columns: 1fr;
+    --progress-hero-gap: 18px;
+    --progress-hero-image-height: 260px;
+    --progress-strip-image-height: 160px;
+    --hero-title-size: 52px;
+    --home-transform-padding: 18px;
+    --home-transform-columns: 1fr;
+    --home-transform-gap: 18px;
+    --home-transform-image-height: 240px;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Phase 2 tokens — scoped to Home / About / Mindset / Contact only.   */
+/* Training, Nutrition, and Progress are untouched by these variables. */
+/* ------------------------------------------------------------------ */
+:root {
+  /* About + Mindset hero image heights (ImageCard minHeight overrides) */
+  --about-main-image-height: 430px;
+  --about-mindset-image-height: 320px;
+  --mindset-main-image-height: 560px;
+
+  /* Home hero */
+  --hero-tagline-size: 28px;
+  --hero-text-left-padding: 20px;
+
+  /* Home transformation section */
+  --home-transform-section-padding: 70px 24px 10px 24px;
+
+  /* Home explore section (styles.section — Home only) */
+  --home-explore-padding: 80px 24px;
+  --action-card-min-height: 220px;
+  --action-card-padding: 24px;
+
+  /* About-only scoped spacing */
+  --about-long-text-gap: 14px;
+  --about-storybox-padding: 28px;
+
+  /* Mindset-only scoped spacing */
+  --mindset-info-card-padding: 24px;
+  --mindset-info-card-minheight: 190px;
+  --mindset-long-text-gap: 14px;
+
+  /* Contact-only scoped spacing */
+  --contact-card-padding: 28px;
+  --contact-storybox-padding: 28px;
+
+  /* Footer bottom clearance (desktop = current value, no bottom nav) */
+  --footer-padding: 28px 24px 34px 24px;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --about-main-image-height: 300px;
+    --about-mindset-image-height: 240px;
+    --mindset-main-image-height: 320px;
+
+    --hero-tagline-size: 21px;
+    --hero-text-left-padding: 0px;
+
+    --home-transform-section-padding: 36px 24px 8px 24px;
+
+    --home-explore-padding: 48px 24px;
+    --action-card-min-height: 160px;
+    --action-card-padding: 18px;
+
+    --about-long-text-gap: 10px;
+    --about-storybox-padding: 20px;
+
+    --mindset-info-card-padding: 20px;
+    --mindset-info-card-minheight: 145px;
+    --mindset-long-text-gap: 10px;
+
+    --contact-card-padding: 20px;
+    --contact-storybox-padding: 20px;
+
+    --footer-padding: 28px 24px calc(110px + env(safe-area-inset-bottom)) 24px;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Phase 3 tokens — scoped to Training only.                          */
+/* Home, About, Nutrition, Progress, Mindset, Contact are untouched.  */
+/* ------------------------------------------------------------------ */
+:root {
+  --training-quicknav-position: relative;
+  --training-quicknav-top: 0px;
+  --training-quicknav-wrap: wrap;
+  --training-quicknav-overflow: visible;
+  --training-quicknav-gap: 10px;
+  --training-quicknav-pad: 10px 0;
+  --training-quicknav-btn-padding: 10px 14px;
+  --training-quicknav-btn-font: 14px;
+
+  --training-week-grid-display: grid;
+  --training-week-grid-columns: repeat(auto-fit, minmax(170px, 1fr));
+  --training-week-grid-wrap: wrap;
+  --training-week-grid-overflow: visible;
+  --training-week-grid-gap: 14px;
+  --training-week-grid-margin: 20px 0;
+
+  --training-small-info-padding: 18px;
+  --training-small-info-min-width: unset;
+  --training-small-info-flex: initial;
+
+  --training-rating-min-height: 190px;
+  --training-rating-padding: 24px;
+
+  --training-panel-padding: 28px;
+  --training-workout-gap: 28px;
+
+  --training-image-height-overview: 550px;
+  --training-image-height-legs: 550px;
+  --training-image-height-upper: 600px;
+  --training-image-height-arms: 600px;
+
+  --training-image-pos-overview: center;
+  --training-image-pos-legs: center;
+  --training-image-pos-upper: center;
+  --training-image-pos-arms: center;
+  --training-upper-image-order: 0;
+
+  --training-image-aspect-overview: auto;
+  --training-image-aspect-legs: auto;
+  --training-image-aspect-upper: auto;
+  --training-image-aspect-arms: auto;
+
+  --training-image-max-overview: none;
+  --training-image-max-legs: none;
+  --training-image-max-upper: none;
+  --training-image-max-arms: none;
+
+  --training-scroll-offset: 0px;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --training-quicknav-position: sticky;
+    --training-quicknav-top: 0px;
+    --training-quicknav-wrap: nowrap;
+    --training-quicknav-overflow: auto;
+    --training-quicknav-gap: 8px;
+    --training-quicknav-pad: 8px 0;
+    --training-quicknav-btn-padding: 6px 12px;
+    --training-quicknav-btn-font: 12px;
+
+    --training-week-grid-display: flex;
+    --training-week-grid-columns: none;
+    --training-week-grid-wrap: nowrap;
+    --training-week-grid-overflow: auto;
+    --training-week-grid-gap: 10px;
+    --training-week-grid-margin: 14px 0;
+
+    --training-small-info-padding: 14px;
+    --training-small-info-min-width: 132px;
+    --training-small-info-flex: 0 0 auto;
+
+    --training-rating-min-height: unset;
+    --training-rating-padding: 18px;
+
+    --training-panel-padding: 18px;
+    --training-workout-gap: 14px;
+
+    --training-image-height-overview: 240px;
+    --training-image-height-legs: 240px;
+    --training-image-height-upper: 240px;
+    --training-image-height-arms: 240px;
+
+    --training-image-pos-overview: center 20%;
+    --training-image-pos-legs: center 65%;
+    --training-image-pos-upper: center 20%;
+    --training-image-pos-arms: center 20%;
+    --training-upper-image-order: 1;
+
+    --training-image-aspect-overview: 1301 / 2129;
+    --training-image-aspect-legs: 3 / 5;
+    --training-image-aspect-upper: 2 / 3;
+    --training-image-aspect-arms: 2 / 3;
+
+    --training-image-max-overview: min(45vh, 380px);
+    --training-image-max-legs: min(52vh, 450px);
+    --training-image-max-upper: min(50vh, 435px);
+    --training-image-max-arms: min(50vh, 435px);
+
+    --training-scroll-offset: 56px;
+  }
+}
+
+/* Training-only mobile accordions. Desktop always shows full content   */
+/* and hides the toggle button; mobile collapses by default and reveals */
+/* content when the section's .isOpen class is toggled on via JS.      */
+.trainingCollapsible {
+  display: block;
+}
+
+.trainingToggle {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .trainingCollapsible {
+    display: none;
+  }
+  .trainingCollapsible.isOpen {
+    display: block;
+  }
+
+  .trainingToggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    padding: 9px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text-h);
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+  }
+}
+
+.trainingChevron {
+  display: inline-block;
+  transition: transform 0.15s ease;
+}
+.trainingChevron.isOpen {
+  transform: rotate(180deg);
+}
+
+/* Quick nav: hide the scrollbar on the horizontal-scroll mobile bar,   */
+/* add a hairline + soft blur so it reads as an intentional sticky bar. */
+.trainingQuickNav {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.trainingQuickNav::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .trainingQuickNav {
+    border-bottom: 1px solid #e6e6e6;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+}
+
+/* Image caption pill — mobile only, shared by any ImageCard usage that  */
+/* passes a `caption` prop (Training's workout photos, Nutrition's       */
+/* phase cards). Generic on purpose — not page-specific.                 */
+.imageCaption {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .imageCaption {
+    display: inline-flex;
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(17, 17, 17, 0.72);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+}
+
+/* Keep anchor-jump targets from landing under the sticky Training nav. */
+#how-i-train,
+#philosophy,
+#split,
+#legs,
+#upper,
+#arms,
+#splits {
+  scroll-margin-top: var(--training-scroll-offset);
+}
+
+/* ------------------------------------------------------------------ */
+/* Phase 4 tokens — scoped to Nutrition only.                         */
+/* Home, About, Training, Progress, Mindset, Contact are untouched.   */
+/* ------------------------------------------------------------------ */
+:root {
+  --nutrition-hero-radius: 28px;
+  --nutrition-hero-min-height: 420px;
+  --nutrition-hero-padding: 40px;
+  --nutrition-hero-pos: center;
+
+  --nutrition-foods-image-height: 280px;
+  --nutrition-foods-image-aspect: auto;
+  --nutrition-foods-image-max: none;
+  --nutrition-foods-image-pos: center;
+
+  --nutrition-phase-image-height: 190px;
+  --nutrition-phase-image-aspect: auto;
+  --nutrition-phase-image-max: none;
+  --nutrition-phase-image-pos: center;
+
+  --nutrition-stat-padding: 14px;
+  --nutrition-callout-padding: 24px;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --nutrition-hero-min-height: 460px;
+    --nutrition-hero-padding: 24px;
+    --nutrition-hero-pos: center 25%;
+
+    --nutrition-foods-image-height: 180px;
+    --nutrition-foods-image-aspect: 4 / 3;
+    --nutrition-foods-image-max: min(30vh, 240px);
+    --nutrition-foods-image-pos: center;
+
+    --nutrition-phase-image-height: 140px;
+    --nutrition-phase-image-aspect: 4 / 3;
+    --nutrition-phase-image-max: min(26vh, 200px);
+    --nutrition-phase-image-pos: center;
+
+    --nutrition-stat-padding: 12px;
+    --nutrition-callout-padding: 18px;
+  }
+}
+
+/* Nutrition-only mobile accordions. Desktop always shows full content  */
+/* and hides the toggle button; mobile collapses by default and reveals */
+/* content when the section's .isOpen class is toggled on via JS.      */
+.nutritionCollapsible {
+  display: block;
+}
+
+.nutritionToggle {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .nutritionCollapsible {
+    display: none;
+  }
+  .nutritionCollapsible.isOpen {
+    display: block;
+  }
+
+  .nutritionToggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    padding: 9px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text-h);
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  /* On-image variant for NutritionHero — the default toggle colors      */
+  /* assume a light background and would be invisible over a photo.      */
+  .nutritionToggle--onImage {
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    background: rgba(0, 0, 0, 0.25);
+    color: #ffffff;
+  }
+}
+
+.nutritionChevron {
+  display: inline-block;
+  transition: transform 0.15s ease;
+}
+.nutritionChevron.isOpen {
+  transform: rotate(180deg);
+}
+
+/* ------------------------------------------------------------------ */
+/* Phase 5 tokens — scoped to Progress only.                          */
+/* Home, About, Training, Nutrition, Mindset, Contact are untouched.  */
+/* Desktop keeps the full year-jump row + image strip + all-years     */
+/* timeline exactly as before. Mobile collapses the strip (it's a     */
+/* redundant repeat of the same 7 photos) and shows only the selected */
+/* year's timeline card, so the year-jump row becomes the single      */
+/* control instead of two overlapping ones.                           */
+/* ------------------------------------------------------------------ */
+:root {
+  --progress-strip-section-display: block;
+  --progress-timeline-year-display: block;
+  --progress-selector-wrap: wrap;
+  --progress-selector-overflow: visible;
+  --progress-selector-margin-bottom: 18px;
+  --progress-selector-trailing-pad: 0px;
+  --progress-timeline-image-height: 210px;
+  --progress-timeline-card-padding: 18px;
+  --progress-timeline-inner-gap: 18px;
+  --progress-timeline-bottom-pad: 0px;
+  --progress-lessons-bottom-pad: 0px;
+  --progress-mobile-image-width: 150px;
+  --progress-mobile-image-height: 210px;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --progress-strip-section-display: none;
+    --progress-timeline-year-display: none;
+    --progress-selector-wrap: nowrap;
+    --progress-selector-overflow: auto;
+    --progress-selector-margin-bottom: 10px;
+    --progress-selector-trailing-pad: 24px;
+    --progress-lessons-bottom-pad: calc(130px + env(safe-area-inset-bottom));
+    --progress-timeline-card-padding: 14px;
+  }
+}
+
+/* Below ~380px the floated photo shrinks a bit further so the wrapped  */
+/* year/paragraph text still gets a reasonable column width to flow in.*/
+@media (max-width: 380px) {
+  :root {
+    --progress-mobile-image-width: 125px;
+  }
+}
+
+/* Progress mobile card: the photo floats left; the year heading and    */
+/* full paragraph wrap around it in normal text flow, then continue    */
+/* full-width once they clear the bottom of the photo. Replaces the    */
+/* desktop image-beside-text layout (hidden on mobile below).          */
+.progressDesktopLayout {
+  display: block;
+}
+.progressMobileLayout {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .progressDesktopLayout {
+    display: none;
+  }
+  .progressMobileLayout {
+    display: block;
+  }
+}
+
+/* Hide the scrollbar on the mobile horizontal-scroll year selector —   */
+/* same technique as .trainingQuickNav. */
+.progressSelectorRow {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.progressSelectorRow::-webkit-scrollbar {
+  display: none;
+}
+
+/* Progress-only "one card at a time" behavior. Desktop always shows    */
+/* every year (display: block, untouched); mobile hides every year     */
+/* except the one matching the selected pill via the .isActive class.  */
+.progressYearCard {
+  display: block;
+}
+
+@media (max-width: 768px) {
+  .progressYearCard {
+    display: none;
+  }
+  .progressYearCard.isActive {
+    display: block;
+  }
+}
+
+body {
+  margin: 0;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #ffffff;
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+}
+
+h1,
+h2 {
+  font-family: var(--heading);
+  font-weight: 500;
+  color: var(--text-h);
+}
+
+h1 {
+  font-size: 56px;
+  letter-spacing: -1.68px;
+  margin: 32px 0;
+  @media (max-width: 1024px) {
+    font-size: 36px;
+    margin: 20px 0;
+  }
+}
+h2 {
+  font-size: 24px;
+  line-height: 118%;
+  letter-spacing: -0.24px;
+  margin: 0 0 8px;
+  @media (max-width: 1024px) {
+    font-size: 20px;
+  }
+}
+p {
+  margin: 0;
+}
+
+code,
+.counter {
+  font-family: var(--mono);
+  display: inline-flex;
+  border-radius: 4px;
+  color: var(--text-h);
+}
+
+code {
+  font-size: 15px;
+  line-height: 135%;
+  padding: 4px 8px;
+  background: var(--code-bg);
+}
