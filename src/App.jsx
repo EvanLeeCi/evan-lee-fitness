@@ -49,6 +49,25 @@ export default function App() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  // Shared top-level page-navigation helper: clears a stale Progress
+  // "#year-YYYY" hash left over in the URL when leaving the Progress page
+  // for any other top-level page. Does not touch the year selector's own
+  // hash behavior while the visitor stays on Progress.
+  const navigateToPage = React.useCallback(
+    (page) => {
+      if (
+        currentPage === "progress" &&
+        page !== "progress" &&
+        typeof window !== "undefined" &&
+        /^#year-\d{4}$/.test(window.location.hash)
+      ) {
+        window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+      setCurrentPage(page);
+    },
+    [currentPage]
+  );
+
   const pageContent = useMemo(() => {
     switch (currentPage) {
       case "about":
@@ -64,22 +83,22 @@ export default function App() {
       case "contact":
         return <ContactPage />;
       default:
-        return <HomePage setCurrentPage={setCurrentPage} />;
+        return <HomePage setCurrentPage={navigateToPage} />;
     }
-  }, [currentPage]);
+  }, [currentPage, navigateToPage]);
 
   return (
     <div style={styles.app}>
       <Header
         currentPage={currentPage}
-        setCurrentPage={setCurrentPage}
+        setCurrentPage={navigateToPage}
         hideHeader={hideHeader}
         isMobile={isMobile}
       />
 
       <MobileBottomNav
         currentPage={currentPage}
-        setCurrentPage={setCurrentPage}
+        setCurrentPage={navigateToPage}
         isMobile={isMobile}
       />
 
@@ -195,7 +214,7 @@ function HomePage({ setCurrentPage }) {
 
           <h3 style={styles.sectionTitle}>2020 → 2026</h3>
 
-          <p style={styles.sectionTextStrong}>180 lbs → 165 lbs</p>
+          <p style={styles.sectionTextStrong}>180 lbs → 165 lbs in these photos</p>
 
           <p style={styles.sectionText}>
             6 years of learning, mistakes, discipline, and progress.
@@ -245,6 +264,12 @@ function HomePage({ setCurrentPage }) {
             text="Where I started, what I went through, and how I got here."
             buttonLabel="Go to Progress"
             onClick={() => setCurrentPage("progress")}
+          />
+          <ActionCard
+            title="Mindset"
+            text="The discipline, perspective, and lessons that helped me grow inside and outside the gym."
+            buttonLabel="Go to Mindset"
+            onClick={() => setCurrentPage("mindset")}
           />
         </div>
       </section>
@@ -1399,7 +1424,7 @@ function ProgressPage() {
       label: "progress-2022.jpg",
       imagePosition: "center",
       summary: "Getting stronger and seeing real progress",
-      text: "This is when I actually started taking the gym seriously. I was still learning a lot and didn’t have everything figured out, but I started building better habits. I began focusing more on lifting, getting stronger, and being consistent. This was the first time I really saw real progress.",    },
+      text: "By 2022, I had built more consistency and started understanding training better. I was getting stronger, learning which exercises worked best for me, and seeing more visible progress in my physique. I still had a lot to learn, but this was when the gym started feeling like a real part of my life instead of something I was just trying out.",    },
     {
       year: "2023",
       image: images.progress2023,
@@ -1427,7 +1452,7 @@ function ProgressPage() {
       label: "progress-2026.jpg",
       imagePosition: "center",
       summary: "Leaner, stronger, and more balanced",
-      text: "This is where I’m at now. Around 165 lbs, leaner, stronger, and more disciplined. I’m not perfect, but I’ve learned how to stay more balanced. Instead of going to extremes, I’m focused on steady progress, staying consistent, and improving the right way.",    },
+      text: "This is where I’m at now. In the 2026 transformation photo, I was around 165 lbs. I currently fluctuate between about 155 and 160 lbs while rebuilding strength and staying lean. I’m not perfect, but I’ve learned how to avoid extremes and focus on steady progress, consistency, and balance.",    },
   ];
 
   const [selectedYear, setSelectedYear] = useState(() => {
@@ -1472,7 +1497,7 @@ function ProgressPage() {
 
           <div style={styles.progressHeroText}>
             <p style={styles.sectionEyebrow}>Transformation</p>
-            <h3 style={styles.sectionTitle}>180 lbs → 165 lbs</h3>
+            <h3 style={styles.sectionTitle}>180 lbs → 165 lbs in these photos</h3>
             <p style={styles.sectionText}>
               This wasn’t a perfect journey. I went from being overweight, to cutting way too
               hard, to bulking too far, and then finally learning how to do things with more
@@ -1944,7 +1969,7 @@ function Footer() {
   return (
     <footer style={styles.footer}>
       <p style={styles.footerText}>Evan Lee Fitness</p>
-      <p style={styles.footerSubtext}>Built with discipline and consistency. Version 3</p>
+      <p style={styles.footerSubtext}>Built with discipline and consistency.</p>
     </footer>
   );
 }
