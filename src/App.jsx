@@ -377,11 +377,11 @@ function AboutPage() {
   );
 }
 
-function TrainingToggle({ open, onClick, openLabel, closedLabel }) {
+function TrainingToggle({ open, onClick, openLabel, closedLabel, variant }) {
   return (
     <button
       type="button"
-      className="trainingToggle"
+      className={`trainingToggle${variant === "card" ? " trainingToggle--card" : ""}`}
       aria-expanded={open}
       onClick={onClick}
     >
@@ -390,6 +390,54 @@ function TrainingToggle({ open, onClick, openLabel, closedLabel }) {
         ⌄
       </span>
     </button>
+  );
+}
+
+/* Mobile-only workout card: eyebrow + title full-width above a compact  */
+/* floated portrait image with the intro text wrapping beside it, then   */
+/* continuing full width if longer than the image (float + flow-root).  */
+/* Desktop keeps the existing two-column grid untouched — see the       */
+/* trainingDesktopLayout / trainingMobileLayout className toggle.       */
+function TrainingMobileCard({
+  eyebrow,
+  title,
+  image,
+  label,
+  caption,
+  sectionKey,
+  intro,
+  expanded,
+  open,
+  onToggle,
+  openLabel,
+  closedLabel,
+}) {
+  return (
+    <div className="trainingMobileLayout" style={styles.trainingMobileCard}>
+      <p style={styles.sectionEyebrow}>{eyebrow}</p>
+      <h3 style={styles.sectionTitle}>{title}</h3>
+      <div style={styles.trainingMobileImageWrap}>
+        <ImageCard
+          src={image}
+          label={label}
+          caption={caption}
+          minHeight={`var(--training-image-height-${sectionKey})`}
+          position={`var(--training-image-pos-${sectionKey})`}
+          aspect={`var(--training-image-aspect-${sectionKey})`}
+          maxHeight={`var(--training-image-max-${sectionKey})`}
+          style={styles.trainingMobileImage}
+        />
+        {intro}
+      </div>
+      <div className={`trainingCollapsible${open ? " isOpen" : ""}`}>{expanded}</div>
+      <TrainingToggle
+        open={open}
+        onClick={onToggle}
+        openLabel={openLabel}
+        closedLabel={closedLabel}
+        variant="card"
+      />
+    </div>
   );
 }
 
@@ -434,11 +482,66 @@ function TrainingPage() {
       </section>
 
       <section id="how-i-train" style={styles.pageSection}>
-        <div style={styles.trainingWorkoutGrid}>
-          <div>
-            <p style={styles.sectionEyebrow}>Overview</p>
-            <h3 style={styles.sectionTitle}>How I train</h3>
-            <div style={styles.longTextWrap}>
+        <div className="trainingDesktopLayout">
+          <div style={styles.trainingWorkoutGrid}>
+            <div>
+              <p style={styles.sectionEyebrow}>Overview</p>
+              <h3 style={styles.sectionTitle}>How I train</h3>
+              <div style={styles.longTextWrap}>
+                <p style={styles.sectionText}>
+                  One thing I stand by is this: You’re not going to grow if you’re not pushing
+                  yourself.
+                </p>
+                <p style={styles.sectionText}>
+                  You need to train hard. You need to push close to failure. That’s where growth
+                  actually happens.
+                </p>
+                <div className={`trainingCollapsible${open.howITrain ? " isOpen" : ""}`}>
+                  <p style={styles.sectionText}>
+                    I focus on progressive overload — getting stronger over time, whether that’s
+                    more weight, more reps, or better control.
+                  </p>
+                  <p style={styles.sectionText}>
+                    Form is important, but I’m not saying you need perfect form on every single
+                    rep. On those last reps, it’s okay to struggle a little, maybe even use a bit
+                    of body English — that’s part of pushing intensity.
+                  </p>
+                  <p style={styles.sectionText}>
+                    But at the same time, don’t lose the point. You still need to focus on the
+                    contraction, the stretch, and actually feeling the muscle work.
+                  </p>
+                  <p style={styles.sectionText}>
+                    I like staying in the 6–8 rep range for most of my sets because it lets me
+                    train with high intensity. But honestly, reps don’t matter as much as people
+                    think. What matters is being intentional and giving maximum effort.
+                  </p>
+                </div>
+              </div>
+              <TrainingToggle
+                open={open.howITrain}
+                onClick={() => toggle("howITrain")}
+                openLabel="Show less"
+                closedLabel="Read more"
+              />
+            </div>
+            <ImageCard
+              src={images.trainingOverview}
+              label="training-overview.jpg"
+              minHeight="var(--training-image-height-overview)"
+              position="var(--training-image-pos-overview)"
+              aspect="var(--training-image-aspect-overview)"
+              maxHeight="var(--training-image-max-overview)"
+            />
+          </div>
+        </div>
+        <TrainingMobileCard
+          eyebrow="Overview"
+          title="How I train"
+          image={images.trainingOverview}
+          label="training-overview.jpg"
+          sectionKey="overview"
+          intro={
+            <>
               <p style={styles.sectionText}>
                 One thing I stand by is this: You’re not going to grow if you’re not pushing
                 yourself.
@@ -447,43 +550,35 @@ function TrainingPage() {
                 You need to train hard. You need to push close to failure. That’s where growth
                 actually happens.
               </p>
-              <div className={`trainingCollapsible${open.howITrain ? " isOpen" : ""}`}>
-                <p style={styles.sectionText}>
-                  I focus on progressive overload — getting stronger over time, whether that’s
-                  more weight, more reps, or better control.
-                </p>
-                <p style={styles.sectionText}>
-                  Form is important, but I’m not saying you need perfect form on every single
-                  rep. On those last reps, it’s okay to struggle a little, maybe even use a bit
-                  of body English — that’s part of pushing intensity.
-                </p>
-                <p style={styles.sectionText}>
-                  But at the same time, don’t lose the point. You still need to focus on the
-                  contraction, the stretch, and actually feeling the muscle work.
-                </p>
-                <p style={styles.sectionText}>
-                  I like staying in the 6–8 rep range for most of my sets because it lets me
-                  train with high intensity. But honestly, reps don’t matter as much as people
-                  think. What matters is being intentional and giving maximum effort.
-                </p>
-              </div>
-            </div>
-            <TrainingToggle
-              open={open.howITrain}
-              onClick={() => toggle("howITrain")}
-              openLabel="Show less"
-              closedLabel="Read more"
-            />
-          </div>
-          <ImageCard
-            src={images.trainingOverview}
-            label="training-overview.jpg"
-            minHeight="var(--training-image-height-overview)"
-            position="var(--training-image-pos-overview)"
-            aspect="var(--training-image-aspect-overview)"
-            maxHeight="var(--training-image-max-overview)"
-          />
-        </div>
+            </>
+          }
+          expanded={
+            <>
+              <p style={styles.sectionText}>
+                I focus on progressive overload — getting stronger over time, whether that’s
+                more weight, more reps, or better control.
+              </p>
+              <p style={styles.sectionText}>
+                Form is important, but I’m not saying you need perfect form on every single
+                rep. On those last reps, it’s okay to struggle a little, maybe even use a bit
+                of body English — that’s part of pushing intensity.
+              </p>
+              <p style={styles.sectionText}>
+                But at the same time, don’t lose the point. You still need to focus on the
+                contraction, the stretch, and actually feeling the muscle work.
+              </p>
+              <p style={styles.sectionText}>
+                I like staying in the 6–8 rep range for most of my sets because it lets me
+                train with high intensity. But honestly, reps don’t matter as much as people
+                think. What matters is being intentional and giving maximum effort.
+              </p>
+            </>
+          }
+          open={open.howITrain}
+          onToggle={() => toggle("howITrain")}
+          openLabel="Show less"
+          closedLabel="Read more"
+        />
       </section>
 
       <section id="philosophy" style={styles.pageSectionAlt}>
@@ -554,15 +649,69 @@ function TrainingPage() {
       </section>
 
       <section id="legs" style={styles.pageSectionAlt}>
-        <div style={styles.trainingWorkoutGrid}>
-          <div>
-            <p style={styles.sectionEyebrow}>Leg day</p>
-            <h3 style={styles.sectionTitle}>Base leg day</h3>
+        <div className="trainingDesktopLayout">
+          <div style={styles.trainingWorkoutGrid}>
+            <div>
+              <p style={styles.sectionEyebrow}>Leg day</p>
+              <h3 style={styles.sectionTitle}>Base leg day</h3>
+              <p style={styles.sectionText}>
+                I usually start with a warm-up on the treadmill to get blood flowing, stretch a
+                bit, and get ready. Then I go straight into a pressing movement.
+              </p>
+              <div className={`trainingCollapsible${open.legs ? " isOpen" : ""}`}>
+                <p style={styles.sectionText}>
+                  I’m a big believer that squats are one of the best exercises, but I understand
+                  not everyone’s body is built for them. If squats don’t work for you, a hack
+                  squat or leg press is still a solid option.
+                </p>
+                <BulletList
+                  items={[
+                    "Squats or hack squat / leg press",
+                    "Leg extensions — 3 sets of 6–10",
+                    "Leg curls — 3 sets of 6–10",
+                    "Roman chair extensions for lower back and glutes",
+                    "Adductors when I feel like adding extra work",
+                  ]}
+                />
+                <p style={styles.sectionText}>
+                  Since I’m also somewhat athletic, I may add plyometrics too, but that’s more
+                  optional. I’ll throw in things like RDLs or Bulgarian split squats here and
+                  there, but this is what built my legs.
+                </p>
+              </div>
+              <TrainingToggle
+                open={open.legs}
+                onClick={() => toggle("legs")}
+                openLabel="Hide Workout"
+                closedLabel="View Workout"
+              />
+            </div>
+            <ImageCard
+              src={images.trainingLegs}
+              label="training-legs.jpg"
+              minHeight="var(--training-image-height-legs)"
+              position="var(--training-image-pos-legs)"
+              aspect="var(--training-image-aspect-legs)"
+              maxHeight="var(--training-image-max-legs)"
+              caption="Leg Day"
+            />
+          </div>
+        </div>
+        <TrainingMobileCard
+          eyebrow="Leg day"
+          title="Base leg day"
+          image={images.trainingLegs}
+          label="training-legs.jpg"
+          caption="Leg Day"
+          sectionKey="legs"
+          intro={
             <p style={styles.sectionText}>
               I usually start with a warm-up on the treadmill to get blood flowing, stretch a
               bit, and get ready. Then I go straight into a pressing movement.
             </p>
-            <div className={`trainingCollapsible${open.legs ? " isOpen" : ""}`}>
+          }
+          expanded={
+            <>
               <p style={styles.sectionText}>
                 I’m a big believer that squats are one of the best exercises, but I understand
                 not everyone’s body is built for them. If squats don’t work for you, a hack
@@ -582,46 +731,98 @@ function TrainingPage() {
                 optional. I’ll throw in things like RDLs or Bulgarian split squats here and
                 there, but this is what built my legs.
               </p>
-            </div>
-            <TrainingToggle
-              open={open.legs}
-              onClick={() => toggle("legs")}
-              openLabel="Hide Workout"
-              closedLabel="View Workout"
-            />
-          </div>
-          <ImageCard
-            src={images.trainingLegs}
-            label="training-legs.jpg"
-            minHeight="var(--training-image-height-legs)"
-            position="var(--training-image-pos-legs)"
-            aspect="var(--training-image-aspect-legs)"
-            maxHeight="var(--training-image-max-legs)"
-            caption="Leg Day"
-          />
-        </div>
+            </>
+          }
+          open={open.legs}
+          onToggle={() => toggle("legs")}
+          openLabel="Hide Workout"
+          closedLabel="View Workout"
+        />
       </section>
 
       <section id="upper" style={styles.pageSection}>
-        <div style={styles.twoColumnReverse}>
-          <ImageCard
-            src={images.trainingUpper}
-            label="training-upper.jpg"
-            minHeight="var(--training-image-height-upper)"
-            position="var(--training-image-pos-upper)"
-            aspect="var(--training-image-aspect-upper)"
-            maxHeight="var(--training-image-max-upper)"
-            caption="Upper Body"
-            style={{ order: "var(--training-upper-image-order)" }}
-          />
-          <div>
-            <p style={styles.sectionEyebrow}>Upper body</p>
-            <h3 style={styles.sectionTitle}>Chest, back, and extras</h3>
+        <div className="trainingDesktopLayout">
+          <div style={styles.twoColumnReverse}>
+            <ImageCard
+              src={images.trainingUpper}
+              label="training-upper.jpg"
+              minHeight="var(--training-image-height-upper)"
+              position="var(--training-image-pos-upper)"
+              aspect="var(--training-image-aspect-upper)"
+              maxHeight="var(--training-image-max-upper)"
+              caption="Upper Body"
+              style={{ order: "var(--training-upper-image-order)" }}
+            />
+            <div>
+              <p style={styles.sectionEyebrow}>Upper body</p>
+              <h3 style={styles.sectionTitle}>Chest, back, and extras</h3>
+              <p style={styles.sectionText}>
+                For upper body, I like to do 3 chest movements and 3 back movements, and I
+                rotate which one I start with.
+              </p>
+              <div className={`trainingCollapsible${open.upper ? " isOpen" : ""}`}>
+                <p style={styles.sectionText}>
+                  For example: Tuesday I might start with chest. Friday I might start with back.
+                </p>
+                <div style={styles.dualListGrid}>
+                  <div>
+                    <h4 style={styles.miniHeading}>Chest</h4>
+                    <BulletList
+                      items={[
+                        "Cable fly or pec deck — 3 sets",
+                        "Low to high cable fly — 2 sets",
+                        "Incline press, usually Smith machine, or dips with a forward lean",
+                      ]}
+                    />
+                  </div>
+                  <div>
+                    <h4 style={styles.miniHeading}>Back</h4>
+                    <BulletList
+                      items={[
+                        "T-bar rows — 3 sets",
+                        "Single-arm low to high row — 3 sets",
+                        "Lat pulldown — 3 sets",
+                      ]}
+                    />
+                  </div>
+                </div>
+                <h4 style={styles.miniHeading}>Shoulders and extras</h4>
+                <BulletList
+                  items={[
+                    "Cable lateral raises",
+                    "Rear delt cable flys",
+                    "Shrugs for traps",
+                  ]}
+                />
+                <p style={styles.sectionText}>
+                  I know it sounds like a lot, but I stay efficient. Depending on the day, I’m
+                  usually in the gym for about 40 minutes to 1 hour 20 minutes.
+                </p>
+              </div>
+              <TrainingToggle
+                open={open.upper}
+                onClick={() => toggle("upper")}
+                openLabel="Hide Workout"
+                closedLabel="View Workout"
+              />
+            </div>
+          </div>
+        </div>
+        <TrainingMobileCard
+          eyebrow="Upper body"
+          title="Chest, back, and extras"
+          image={images.trainingUpper}
+          label="training-upper.jpg"
+          caption="Upper Body"
+          sectionKey="upper"
+          intro={
             <p style={styles.sectionText}>
               For upper body, I like to do 3 chest movements and 3 back movements, and I
               rotate which one I start with.
             </p>
-            <div className={`trainingCollapsible${open.upper ? " isOpen" : ""}`}>
+          }
+          expanded={
+            <>
               <p style={styles.sectionText}>
                 For example: Tuesday I might start with chest. Friday I might start with back.
               </p>
@@ -659,28 +860,90 @@ function TrainingPage() {
                 I know it sounds like a lot, but I stay efficient. Depending on the day, I’m
                 usually in the gym for about 40 minutes to 1 hour 20 minutes.
               </p>
-            </div>
-            <TrainingToggle
-              open={open.upper}
-              onClick={() => toggle("upper")}
-              openLabel="Hide Workout"
-              closedLabel="View Workout"
-            />
-          </div>
-        </div>
+            </>
+          }
+          open={open.upper}
+          onToggle={() => toggle("upper")}
+          openLabel="Hide Workout"
+          closedLabel="View Workout"
+        />
       </section>
 
       <section id="arms" style={styles.pageSectionAlt}>
-        <div style={styles.trainingWorkoutGrid}>
-          <div>
-            <p style={styles.sectionEyebrow}>Arms + cardio</p>
-            <h3 style={styles.sectionTitle}>My fake rest day</h3>
+        <div className="trainingDesktopLayout">
+          <div style={styles.trainingWorkoutGrid}>
+            <div>
+              <p style={styles.sectionEyebrow}>Arms + cardio</p>
+              <h3 style={styles.sectionTitle}>My fake rest day</h3>
+              <p style={styles.sectionText}>
+                This is my “fake rest day,” but I’m still getting work in. I start with abs
+                because I like to do cable crunches, and if your arms are already cooked it’s
+                harder to do them well.
+              </p>
+              <div className={`trainingCollapsible${open.arms ? " isOpen" : ""}`}>
+                <div style={styles.dualListGrid}>
+                  <div>
+                    <h4 style={styles.miniHeading}>Abs + biceps</h4>
+                    <BulletList
+                      items={[
+                        "Cable crunches — 3 hard sets",
+                        "Cable curls — 3 sets",
+                        "Machine preacher curls — 2 sets",
+                        "Reverse curls",
+                      ]}
+                    />
+                  </div>
+                  <div>
+                    <h4 style={styles.miniHeading}>Triceps + shoulders</h4>
+                    <BulletList
+                      items={[
+                        "V-bar pushdowns — 3 sets",
+                        "Single-arm cable extensions — 3 sets",
+                        "Lateral raises — 2 hard sets",
+                        "Forearms on cables optional",
+                      ]}
+                    />
+                  </div>
+                </div>
+                <p style={styles.sectionText}>
+                  Then I finish with cardio. And one thing I believe: abs aren’t just made in the
+                  kitchen — you still have to train them.
+                </p>
+              </div>
+              <TrainingToggle
+                open={open.arms}
+                onClick={() => toggle("arms")}
+                openLabel="Hide Workout"
+                closedLabel="View Workout"
+              />
+            </div>
+            <ImageCard
+              src={images.trainingArms}
+              label="training-arms.jpg"
+              minHeight="var(--training-image-height-arms)"
+              position="var(--training-image-pos-arms)"
+              aspect="var(--training-image-aspect-arms)"
+              maxHeight="var(--training-image-max-arms)"
+              caption="Arms + Cardio"
+            />
+          </div>
+        </div>
+        <TrainingMobileCard
+          eyebrow="Arms + cardio"
+          title="My fake rest day"
+          image={images.trainingArms}
+          label="training-arms.jpg"
+          caption="Arms + Cardio"
+          sectionKey="arms"
+          intro={
             <p style={styles.sectionText}>
               This is my “fake rest day,” but I’m still getting work in. I start with abs
               because I like to do cable crunches, and if your arms are already cooked it’s
               harder to do them well.
             </p>
-            <div className={`trainingCollapsible${open.arms ? " isOpen" : ""}`}>
+          }
+          expanded={
+            <>
               <div style={styles.dualListGrid}>
                 <div>
                   <h4 style={styles.miniHeading}>Abs + biceps</h4>
@@ -709,24 +972,13 @@ function TrainingPage() {
                 Then I finish with cardio. And one thing I believe: abs aren’t just made in the
                 kitchen — you still have to train them.
               </p>
-            </div>
-            <TrainingToggle
-              open={open.arms}
-              onClick={() => toggle("arms")}
-              openLabel="Hide Workout"
-              closedLabel="View Workout"
-            />
-          </div>
-          <ImageCard
-            src={images.trainingArms}
-            label="training-arms.jpg"
-            minHeight="var(--training-image-height-arms)"
-            position="var(--training-image-pos-arms)"
-            aspect="var(--training-image-aspect-arms)"
-            maxHeight="var(--training-image-max-arms)"
-            caption="Arms + Cardio"
-          />
-        </div>
+            </>
+          }
+          open={open.arms}
+          onToggle={() => toggle("arms")}
+          openLabel="Hide Workout"
+          closedLabel="View Workout"
+        />
       </section>
 
       <section id="splits" style={styles.pageSection}>
@@ -775,14 +1027,20 @@ function NutritionToggle({ open, onClick, openLabel, closedLabel, variant }) {
   return (
     <button
       type="button"
-      className={`nutritionToggle${variant === "onImage" ? " nutritionToggle--onImage" : ""}`}
+      className={`nutritionToggle${variant === "onImage" ? " nutritionToggle--onImage" : ""}${
+        variant === "phaseCard" ? " nutritionToggle--phaseCard" : ""
+      }`}
       aria-expanded={open}
       onClick={onClick}
     >
       <span>{open ? openLabel : closedLabel}</span>
-      <span className={`nutritionChevron${open ? " isOpen" : ""}`} aria-hidden="true">
-        ⌄
-      </span>
+      {variant === "phaseCard" ? (
+        <span aria-hidden="true">→</span>
+      ) : (
+        <span className={`nutritionChevron${open ? " isOpen" : ""}`} aria-hidden="true">
+          ⌄
+        </span>
+      )}
     </button>
   );
 }
@@ -841,7 +1099,72 @@ function NutritionHero({ open, onToggle }) {
   );
 }
 
-function NutritionPhaseCard({ image, label, phase, details, meals, open, onToggle }) {
+function NutritionCalorieIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true">
+      <path
+        fill="currentColor"
+        d="M12 2C9 6 6 8.5 6 13a6 6 0 0 0 12 0c0-2.2-1-4-2.3-5.7.4 2.3-.7 3.8-2.1 2.7.8-2.6-.3-5.3-1.6-8z"
+      />
+    </svg>
+  );
+}
+
+function NutritionProteinIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true">
+      <g fill="currentColor">
+        <rect x="1" y="9" width="3" height="6" rx="1" />
+        <rect x="20" y="9" width="3" height="6" rx="1" />
+        <rect x="5" y="7" width="2.4" height="10" rx="1" />
+        <rect x="16.6" y="7" width="2.4" height="10" rx="1" />
+        <rect x="8" y="10.8" width="8" height="2.4" rx="1" />
+      </g>
+    </svg>
+  );
+}
+
+function NutritionCarbsIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true">
+      <g fill="currentColor">
+        <rect x="11.3" y="3" width="1.4" height="18" rx="0.7" />
+        <ellipse cx="8.7" cy="6.5" rx="2.1" ry="1.3" transform="rotate(-35 8.7 6.5)" />
+        <ellipse cx="15.3" cy="6.5" rx="2.1" ry="1.3" transform="rotate(35 15.3 6.5)" />
+        <ellipse cx="8.7" cy="10.5" rx="2.1" ry="1.3" transform="rotate(-35 8.7 10.5)" />
+        <ellipse cx="15.3" cy="10.5" rx="2.1" ry="1.3" transform="rotate(35 15.3 10.5)" />
+        <ellipse cx="8.7" cy="14.5" rx="2.1" ry="1.3" transform="rotate(-35 8.7 14.5)" />
+        <ellipse cx="15.3" cy="14.5" rx="2.1" ry="1.3" transform="rotate(35 15.3 14.5)" />
+      </g>
+    </svg>
+  );
+}
+
+function NutritionFatsIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true">
+      <path fill="currentColor" d="M12 2.5c4 5.2 7 9.3 7 13a7 7 0 0 1-14 0c0-3.7 3-7.8 7-13z" />
+    </svg>
+  );
+}
+
+const NUTRITION_MACRO_ICONS = {
+  Calories: NutritionCalorieIcon,
+  Protein: NutritionProteinIcon,
+  Carbs: NutritionCarbsIcon,
+  Fats: NutritionFatsIcon,
+};
+
+function NutritionPhaseCard({
+  image,
+  label,
+  phase,
+  details,
+  meals,
+  open,
+  onToggle,
+  imagePosition = "var(--nutrition-phase-image-pos)",
+}) {
   return (
     <div style={styles.nutritionPhaseCard}>
       <ImageCard
@@ -850,16 +1173,29 @@ function NutritionPhaseCard({ image, label, phase, details, meals, open, onToggl
         minHeight="var(--nutrition-phase-image-height)"
         aspect="var(--nutrition-phase-image-aspect)"
         maxHeight="var(--nutrition-phase-image-max)"
-        position="var(--nutrition-phase-image-pos)"
-        caption={phase}
+        position={imagePosition}
+        style={{
+          margin: "var(--nutrition-phase-image-margin)",
+          width: "var(--nutrition-phase-image-width)",
+          borderRadius: "var(--nutrition-phase-image-radius)",
+        }}
       />
-      <h4 style={styles.cardTitle}>{phase}</h4>
-      <div style={styles.nutritionPhaseMacros}>
-        {details.map((d) => (
-          <span key={d} style={styles.nutritionMacroChip}>
-            {d}
-          </span>
-        ))}
+      <p style={styles.nutritionPhaseEyebrow}>Phase</p>
+      <h4 style={styles.nutritionPhaseTitle}>{phase}</h4>
+      <div style={styles.nutritionMacroGrid}>
+        {details.map((d) => {
+          const [rawLabel, value] = d.split(/:\s*/);
+          const Icon = NUTRITION_MACRO_ICONS[rawLabel];
+          return (
+            <div key={d} style={styles.nutritionMacroBox}>
+              <span style={styles.nutritionMacroIcon} aria-hidden="true">
+                {Icon ? <Icon /> : "•"}
+              </span>
+              <span style={styles.nutritionMacroLabel}>{rawLabel}</span>
+              <span style={styles.nutritionMacroValue}>{value}</span>
+            </div>
+          );
+        })}
       </div>
       <div className={`nutritionCollapsible${open ? " isOpen" : ""}`}>
         <BulletList items={meals} />
@@ -869,6 +1205,7 @@ function NutritionPhaseCard({ image, label, phase, details, meals, open, onToggl
         onClick={onToggle}
         openLabel="Hide Full Day"
         closedLabel="See Full Day"
+        variant="phaseCard"
       />
     </div>
   );
@@ -907,16 +1244,16 @@ function NutritionPage() {
                 <p style={styles.nutritionStatValue}>5’8</p>
               </div>
               <div style={styles.nutritionStatItem}>
-                <p style={styles.nutritionStatLabel}>Weight</p>
-                <p style={styles.nutritionStatValue}>165–175 lbs</p>
+                <p style={styles.nutritionStatLabel}>Current weight</p>
+                <p style={styles.nutritionStatValue}>155–160 lbs</p>
               </div>
               <div style={styles.nutritionStatItem}>
-                <p style={styles.nutritionStatLabel}>Leaner side</p>
-                <p style={styles.nutritionStatValue}>~165</p>
+                <p style={styles.nutritionStatLabel}>Current phase</p>
+                <p style={styles.nutritionStatValue}>Lean / rebuilding strength</p>
               </div>
               <div style={styles.nutritionStatItem}>
-                <p style={styles.nutritionStatLabel}>Maintenance</p>
-                <p style={styles.nutritionStatValue}>~170</p>
+                <p style={styles.nutritionStatLabel}>Next goal</p>
+                <p style={styles.nutritionStatValue}>160 lbs lean</p>
               </div>
             </div>
             <p style={styles.sectionText}>
@@ -938,14 +1275,17 @@ function NutritionPage() {
       <section style={styles.pageSection}>
         <div style={styles.threeCardGrid}>
           <InfoCard
+            variant="nutrition"
             title="Calories & Maintenance"
             text="Finding your maintenance calories isn’t an exact science. It takes trial and error, and you have to figure out what works for your body."
           />
           <InfoCard
+            variant="nutrition"
             title="Food Choices"
             text="I try to stick mostly to whole foods, but I’m not overly strict. It’s all about balance — not restriction, but not losing control either."
           />
           <InfoCard
+            variant="nutrition"
             title="Main Foods"
             chips={[
               "Rice",
@@ -968,7 +1308,7 @@ function NutritionPage() {
         </div>
       </section>
 
-      <section style={styles.pageSectionAlt}>
+      <section style={{ ...styles.pageSectionAlt, paddingBottom: "var(--nutrition-meal-section-bottom-pad)" }}>
         <div style={styles.sectionHeadingWrap}>
           <p style={styles.sectionEyebrow}>Real examples</p>
           <h3 style={styles.sectionTitle}>Days of eating by phase</h3>
@@ -979,10 +1319,10 @@ function NutritionPage() {
             label="meal-1.jpg"
             phase="Cutting Phase"
             details={[
-              "Calories: about 1500–1900",
-              "Protein: high, around 170g+",
-              "Carbs: moderate to low",
-              "Fats: lower",
+              "Calories: 1500–1900",
+              "Protein: 170g+",
+              "Carbs: Moderate–low",
+              "Fats: Lower",
             ]}
             meals={[
               "Meal 1: Chicken breast 120g, oatmeal 50g, whey protein 1 scoop, banana 100g",
@@ -995,6 +1335,7 @@ function NutritionPage() {
           <NutritionPhaseCard
             image={images.meal2}
             label="meal-2.jpg"
+            imagePosition="var(--nutrition-phase-image-pos-maintenance)"
             phase="Maintenance Phase"
             details={[
               "Calories: ~2200",
@@ -1031,14 +1372,6 @@ function NutritionPage() {
             onToggle={() => toggle("bulking")}
           />
         </div>
-        <div style={styles.heroButtonsRow}>
-          <a href="#" style={styles.linkButton}>
-            Meal Prep Videos
-          </a>
-        </div>
-        <p style={styles.smallNote}>
-          You can later replace the # above with your YouTube playlist link.
-        </p>
       </section>
     </main>
   );
@@ -1471,8 +1804,14 @@ function ActionCard({ title, text, buttonLabel, onClick }) {
 }
 
 function InfoCard({ title, text, variant, chips }) {
+  const cardStyle =
+    variant === "mindset"
+      ? styles.mindsetInfoCard
+      : variant === "nutrition"
+      ? styles.nutritionInfoCard
+      : styles.infoCard;
   return (
-    <div style={variant === "mindset" ? styles.mindsetInfoCard : styles.infoCard}>
+    <div style={cardStyle}>
       <h4 style={styles.cardTitle}>{title}</h4>
       {chips ? (
         <div style={styles.nutritionFoodChips}>
@@ -1589,7 +1928,7 @@ function MobileBottomNav({ currentPage, setCurrentPage, isMobile }) {
 }
 
 function TopButton({ isMobile, currentPage }) {
-  if (isMobile && currentPage === "progress") return null;
+  if (isMobile && (currentPage === "progress" || currentPage === "nutrition")) return null;
 
   return (
     <button
@@ -1895,6 +2234,14 @@ const styles = {
     boxShadow: "0 8px 30px rgba(0,0,0,0.05)",
     minHeight: "var(--mindset-info-card-minheight)",
   },
+  nutritionInfoCard: {
+    backgroundColor: "#ffffff",
+    borderRadius: "24px",
+    padding: "var(--nutrition-info-card-padding)",
+    border: "1px solid #e6e6e6",
+    boxShadow: "0 8px 30px rgba(0,0,0,0.05)",
+    minHeight: "var(--nutrition-info-card-minheight)",
+  },
   smallInfoCard: {
     backgroundColor: "#fafafa",
     borderRadius: "18px",
@@ -1963,6 +2310,23 @@ const styles = {
     gridTemplateColumns: "var(--two-column-columns)",
     gap: "var(--training-workout-gap)",
     alignItems: "start",
+  },
+  trainingMobileCard: {
+    backgroundColor: "#ffffff",
+    borderRadius: "24px",
+    padding: "18px",
+    border: "1px solid #e6e6e6",
+    boxShadow: "0 8px 30px rgba(0,0,0,0.05)",
+  },
+  trainingMobileImageWrap: {
+    display: "flow-root",
+  },
+  trainingMobileImage: {
+    float: "left",
+    width: "140px",
+    marginRight: "14px",
+    marginBottom: "10px",
+    borderRadius: "18px",
   },
   dualListGrid: {
     display: "grid",
@@ -2209,6 +2573,57 @@ const styles = {
     padding: "18px",
     border: "1px solid #e6e6e6",
     boxShadow: "0 8px 30px rgba(0,0,0,0.05)",
+  },
+  nutritionPhaseEyebrow: {
+    display: "var(--nutrition-phase-eyebrow-display)",
+    margin: "14px 0 2px 0",
+    fontSize: "12px",
+    fontWeight: 700,
+    letterSpacing: "1px",
+    textTransform: "uppercase",
+    color: "#8a8a8a",
+  },
+  nutritionPhaseTitle: {
+    margin: "var(--nutrition-phase-title-margin-top) 0 var(--nutrition-phase-title-margin-bottom) 0",
+    fontSize: "26px",
+    fontWeight: 800,
+    color: "#111111",
+  },
+  nutritionMacroGrid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(2, 1fr)",
+    gap: "var(--nutrition-macro-grid-gap)",
+    margin: "0 0 4px 0",
+  },
+  nutritionMacroBox: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "2px",
+    padding: "var(--nutrition-macro-box-padding)",
+    borderRadius: "14px",
+    backgroundColor: "#fafafa",
+    border: "1px solid #ededed",
+  },
+  nutritionMacroIcon: {
+    display: "inline-flex",
+    width: "var(--nutrition-macro-icon-size)",
+    height: "var(--nutrition-macro-icon-size)",
+    color: "var(--nutrition-macro-icon-color)",
+    marginBottom: "var(--nutrition-macro-icon-margin)",
+  },
+  nutritionMacroLabel: {
+    margin: 0,
+    fontSize: "12px",
+    color: "#777777",
+    textTransform: "uppercase",
+    letterSpacing: "0.5px",
+    fontWeight: 700,
+  },
+  nutritionMacroValue: {
+    margin: 0,
+    fontSize: "15px",
+    fontWeight: 700,
+    color: "#111111",
   },
   nutritionPhaseMacros: {
     display: "flex",

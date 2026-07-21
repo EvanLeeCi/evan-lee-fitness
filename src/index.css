@@ -260,10 +260,10 @@
     --training-panel-padding: 18px;
     --training-workout-gap: 14px;
 
-    --training-image-height-overview: 240px;
-    --training-image-height-legs: 240px;
-    --training-image-height-upper: 240px;
-    --training-image-height-arms: 240px;
+    --training-image-height-overview: auto;
+    --training-image-height-legs: auto;
+    --training-image-height-upper: auto;
+    --training-image-height-arms: auto;
 
     --training-image-pos-overview: center 20%;
     --training-image-pos-legs: center 65%;
@@ -276,10 +276,10 @@
     --training-image-aspect-upper: 2 / 3;
     --training-image-aspect-arms: 2 / 3;
 
-    --training-image-max-overview: min(45vh, 380px);
-    --training-image-max-legs: min(52vh, 450px);
-    --training-image-max-upper: min(50vh, 435px);
-    --training-image-max-arms: min(50vh, 435px);
+    --training-image-max-overview: 260px;
+    --training-image-max-legs: 260px;
+    --training-image-max-upper: 240px;
+    --training-image-max-arms: 240px;
 
     --training-scroll-offset: 56px;
   }
@@ -317,6 +317,38 @@
     font-weight: 600;
     font-size: 13px;
     cursor: pointer;
+  }
+
+  /* Card variant — black/rounded/compact, used only by the four main    */
+  /* workout cards (How I Train, Base Leg Day, Upper Body, Arms+Cardio). */
+  /* Philosophy and Current Split keep the default .trainingToggle look. */
+  .trainingToggle--card {
+    margin-top: 12px;
+    padding: 10px 16px;
+    border: none;
+    background: #111111;
+    color: #ffffff;
+  }
+}
+
+/* Training workout cards: dual desktop/mobile DOM, same technique as   */
+/* the Progress page. Desktop keeps the original two-column grid        */
+/* exactly as-is; mobile swaps in TrainingMobileCard's floated-image     */
+/* layout. Only How I Train, Base Leg Day, Upper Body, Arms+Cardio use   */
+/* this — Philosophy and Current Split are untouched, single-layout.    */
+.trainingDesktopLayout {
+  display: block;
+}
+.trainingMobileLayout {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .trainingDesktopLayout {
+    display: none;
+  }
+  .trainingMobileLayout {
+    display: block;
   }
 }
 
@@ -399,9 +431,25 @@
   --nutrition-phase-image-aspect: auto;
   --nutrition-phase-image-max: none;
   --nutrition-phase-image-pos: center;
+  --nutrition-phase-image-pos-maintenance: center;
+  --nutrition-phase-image-margin: 0;
+  --nutrition-phase-image-width: auto;
+  --nutrition-phase-image-radius: 28px;
+
+  --nutrition-phase-eyebrow-display: block;
+  --nutrition-phase-title-margin-top: 0px;
+  --nutrition-phase-title-margin-bottom: 12px;
+  --nutrition-macro-grid-gap: 10px;
+  --nutrition-macro-box-padding: 12px 14px;
+  --nutrition-macro-icon-margin: 4px;
+  --nutrition-macro-icon-size: 19px;
+  --nutrition-macro-icon-color: #171717;
+  --nutrition-meal-section-bottom-pad: 34px;
 
   --nutrition-stat-padding: 14px;
   --nutrition-callout-padding: 24px;
+  --nutrition-info-card-padding: 24px;
+  --nutrition-info-card-minheight: 190px;
 }
 
 @media (max-width: 768px) {
@@ -415,13 +463,29 @@
     --nutrition-foods-image-max: min(30vh, 240px);
     --nutrition-foods-image-pos: center;
 
-    --nutrition-phase-image-height: 140px;
+    --nutrition-phase-image-height: 200px;
     --nutrition-phase-image-aspect: 4 / 3;
-    --nutrition-phase-image-max: min(26vh, 200px);
+    --nutrition-phase-image-max: 210px;
     --nutrition-phase-image-pos: center;
+    --nutrition-phase-image-pos-maintenance: center 68%;
+    --nutrition-phase-image-margin: -18px -18px 0 -18px;
+    --nutrition-phase-image-width: calc(100% + 36px);
+    --nutrition-phase-image-radius: 24px 24px 0 0;
+
+    --nutrition-phase-eyebrow-display: none;
+    --nutrition-phase-title-margin-top: 18px;
+    --nutrition-phase-title-margin-bottom: 8px;
+    --nutrition-macro-grid-gap: 8px;
+    --nutrition-macro-box-padding: 6px 12px;
+    --nutrition-macro-icon-margin: 2px;
+    --nutrition-macro-icon-size: 17px;
+    --nutrition-macro-icon-color: #6e6e6e;
+    --nutrition-meal-section-bottom-pad: 64px;
 
     --nutrition-stat-padding: 12px;
     --nutrition-callout-padding: 18px;
+    --nutrition-info-card-padding: 20px;
+    --nutrition-info-card-minheight: unset;
   }
 }
 
@@ -465,6 +529,24 @@
     border: 1px solid rgba(255, 255, 255, 0.6);
     background: rgba(0, 0, 0, 0.25);
     color: #ffffff;
+  }
+
+  /* Phase-card variant — full-width black "See Full Day" pill button    */
+  /* used on the Cutting/Maintenance/Bulking meal cards.                 */
+  .nutritionToggle--phaseCard {
+    display: flex;
+    width: 100%;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 14px 20px;
+    border-radius: 999px;
+    border: none;
+    background: #111111;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 15px;
   }
 }
 
