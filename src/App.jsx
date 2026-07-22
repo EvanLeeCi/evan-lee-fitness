@@ -40,19 +40,48 @@ export default function App() {
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
+  // Direction-aware header visibility (desktop header only - it renders
+  // null on mobile regardless). Always visible near the top; hides on a
+  // real downward scroll, reappears on a real upward scroll. A small delta
+  // threshold ignores tiny scroll jitter so it doesn't flicker.
+  const lastScrollYRef = React.useRef(
+    typeof window !== "undefined" ? window.scrollY : 0
+  );
   React.useEffect(() => {
+    const SHOW_NEAR_TOP = 80;
+    const SCROLL_DELTA_THRESHOLD = 8;
+
     const handleScroll = () => {
-      setHideHeader(window.scrollY > 450);
+      const currentY = window.scrollY;
+
+      if (currentY <= SHOW_NEAR_TOP) {
+        setHideHeader(false);
+        lastScrollYRef.current = currentY;
+        return;
+      }
+
+      const delta = currentY - lastScrollYRef.current;
+      if (Math.abs(delta) <= SCROLL_DELTA_THRESHOLD) {
+        // Small movement (e.g. a Mac trackpad's sub-8px events) - leave
+        // lastScrollYRef alone so these accumulate toward the threshold
+        // instead of each one resetting the baseline.
+        return;
+      }
+
+      setHideHeader(delta > 0);
+      lastScrollYRef.current = currentY;
     };
 
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   // Shared top-level page-navigation helper: clears a stale Progress
   // "#year-YYYY" hash left over in the URL when leaving the Progress page
-  // for any other top-level page. Does not touch the year selector's own
-  // hash behavior while the visitor stays on Progress.
+  // for any other top-level page (does not touch the year selector's own
+  // hash behavior while the visitor stays on Progress), and resets scroll
+  // to the top for every top-level page change so a new page never opens
+  // mid-scroll at whatever position the previous page was left at.
   const navigateToPage = React.useCallback(
     (page) => {
       if (
@@ -64,6 +93,9 @@ export default function App() {
         window.history.replaceState(null, "", window.location.pathname + window.location.search);
       }
       setCurrentPage(page);
+      if (typeof window !== "undefined") {
+        window.scrollTo(0, 0);
+      }
     },
     [currentPage]
   );
@@ -134,11 +166,12 @@ function Header({ currentPage, setCurrentPage, hideHeader, isMobile }) {
           <h1 style={styles.brandTitle}>Discipline. Balance. Self-Improvement.</h1>
         </div>
 
-        <nav style={styles.nav}>
+        <nav style={styles.nav} className="headerNav">
           {navItems.map(([key, label]) => (
             <button
               key={key}
               onClick={() => setCurrentPage(key)}
+              aria-current={currentPage === key ? "page" : undefined}
               style={{
                 ...styles.navButton,
                 ...(currentPage === key ? styles.navButtonActive : {}),
@@ -175,6 +208,7 @@ function HomePage({ setCurrentPage }) {
             <div style={styles.heroButtonsRow}>
               <button
                 style={styles.primaryButtonWhite}
+                className="ctaButtonWhite"
                 onClick={() => setCurrentPage("training")}
               >
                 View Training
@@ -182,6 +216,7 @@ function HomePage({ setCurrentPage }) {
 
               <button
                 style={styles.secondaryButtonWhite}
+                className="ctaButtonGhost"
                 onClick={() => setCurrentPage("nutrition")}
               >
                 View Nutrition
@@ -222,6 +257,7 @@ function HomePage({ setCurrentPage }) {
 
           <button
             style={styles.primaryButton}
+            className="ctaButtonDark"
             onClick={() => setCurrentPage("progress")}
           >
             View Full Progress
@@ -1519,6 +1555,7 @@ function ProgressPage() {
               key={item.year}
               href={`#year-${item.year}`}
               onClick={() => setSelectedYear(item.year)}
+              aria-current={item.year === selectedYear ? "location" : undefined}
               style={{
                 ...styles.progressYearButton,
                 ...(item.year === selectedYear ? styles.progressYearButtonActive : null),
@@ -1720,7 +1757,7 @@ function ContactPage() {
           <div style={styles.contactCard}>
             <div style={styles.contactRow}>
               <span style={styles.contactLabel}>Email</span>
-              <a href="mailto:evanleefit@gmail.com" style={styles.contactValue}>
+              <a href="mailto:evanleefit@gmail.com" style={styles.contactValue} className="contactLink">
                 evanleefit@gmail.com
               </a>
             </div>
@@ -1731,6 +1768,7 @@ function ContactPage() {
                 target="_blank"
                 rel="noreferrer"
                 style={styles.contactValue}
+                className="contactLink"
               >
                 @fissawce
               </a>
@@ -1742,6 +1780,7 @@ function ContactPage() {
                 target="_blank"
                 rel="noreferrer"
                 style={styles.contactValue}
+                className="contactLink"
               >
                 @fissawce
               </a>
@@ -1821,7 +1860,7 @@ function ActionCard({ title, text, buttonLabel, onClick }) {
     <div style={styles.actionCard}>
       <h4 style={styles.cardTitle}>{title}</h4>
       <p style={styles.cardText}>{text}</p>
-      <button style={styles.cardButton} onClick={onClick}>
+      <button style={styles.cardButton} className="ctaButtonDark" onClick={onClick}>
         {buttonLabel}
       </button>
     </div>
@@ -1935,10 +1974,7 @@ function MobileBottomNav({ currentPage, setCurrentPage, isMobile }) {
       {navItems.map(([key, label, icon]) => (
         <button
           key={key}
-          onClick={() => {
-            setCurrentPage(key);
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          }}
+          onClick={() => setCurrentPage(key)}
           style={{
             ...styles.mobileBottomNavButton,
             ...(currentPage === key ? styles.mobileBottomNavButtonActive : {}),
@@ -1958,6 +1994,7 @@ function TopButton({ isMobile, currentPage }) {
   return (
     <button
       style={isMobile ? styles.topButtonMobile : styles.topButton}
+      className="ctaButtonDark"
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
     >
       ↑ Top
@@ -1988,6 +2025,7 @@ const styles = {
     backgroundColor: "rgba(255,255,255,0.98)",
     backdropFilter: "blur(8px)",
     borderBottom: "1px solid #cfcfcf",
+    transition: "transform 180ms ease",
   },
   headerInner: {
     maxWidth: "1180px",
@@ -2025,6 +2063,7 @@ const styles = {
     color: "#111111",
     cursor: "pointer",
     fontWeight: 600,
+    transition: "transform 150ms ease, background-color 150ms ease, border-color 150ms ease",
   },
   navButtonActive: {
     backgroundColor: "#111111",
@@ -2091,6 +2130,7 @@ const styles = {
     color: "#ffffff",
     cursor: "pointer",
     fontWeight: 700,
+    transition: "transform 150ms ease, background-color 150ms ease, box-shadow 150ms ease",
   },
   secondaryButton: {
     padding: "12px 20px",
@@ -2304,6 +2344,7 @@ const styles = {
     color: "#ffffff",
     cursor: "pointer",
     fontWeight: 700,
+    transition: "transform 150ms ease, background-color 150ms ease, box-shadow 150ms ease",
     alignSelf: "flex-start",
   },
   rating: {
@@ -2431,6 +2472,7 @@ const styles = {
     fontWeight: 600,
     fontSize: "var(--training-quicknav-btn-font)",
     flexShrink: 0,
+    transition: "transform 150ms ease, background-color 150ms ease, border-color 150ms ease",
   },
   infoPanel: {
     backgroundColor: "#ffffff",
@@ -2765,6 +2807,7 @@ const styles = {
   contactValue: {
     color: "#111111",
     textDecoration: "none",
+    transition: "color 150ms ease",
   },
   footer: {
     borderTop: "1px solid #e6e6e6",
@@ -2832,6 +2875,7 @@ progressYearButton: {
   fontWeight: 700,
   fontSize: "14px",
   flexShrink: 0,
+  transition: "transform 150ms ease, background-color 150ms ease, border-color 150ms ease",
 },
 
 progressYearButtonActive: {
@@ -2899,6 +2943,7 @@ primaryButtonWhite: {
   cursor: "pointer",
   fontWeight: 800,
   fontSize: "15px",
+  transition: "transform 150ms ease, background-color 150ms ease, box-shadow 150ms ease",
 },
 
 secondaryButtonWhite: {
@@ -2911,6 +2956,7 @@ secondaryButtonWhite: {
   cursor: "pointer",
   fontWeight: 800,
   fontSize: "15px",
+  transition: "transform 150ms ease, background-color 150ms ease",
 },
 homeTransformSection: {
   maxWidth: "1180px",
@@ -2966,6 +3012,7 @@ homeTransformText: {
   fontWeight: 700,
   cursor: "pointer",
   boxShadow: "0 8px 30px rgba(0,0,0,0.18)",
+  transition: "transform 150ms ease, background-color 150ms ease, box-shadow 150ms ease",
 },
 mobileBottomNav: {
   position: "fixed",
@@ -3022,5 +3069,6 @@ topButtonMobile: {
   fontWeight: 700,
   cursor: "pointer",
   boxShadow: "0 8px 30px rgba(0,0,0,0.18)",
+  transition: "transform 150ms ease, background-color 150ms ease, box-shadow 150ms ease",
 },
 };

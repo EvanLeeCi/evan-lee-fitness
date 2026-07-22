@@ -715,3 +715,77 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
+/* ---------------------------------------------------------------------- */
+/* Desktop-experience Phase 1: keyboard focus + hover feedback.            */
+/* Nothing here changes base appearance, layout, spacing, or copy -       */
+/* these rules only ever fire on :focus-visible or on a real hover.       */
+/* ---------------------------------------------------------------------- */
+
+/* Two-tone ring so keyboard focus stays visible whether the element sits
+   on a light surface or the dark hero photo: a white ring immediately
+   against the element, then a black ring around that. box-shadow is
+   !important because a couple of focusable elements (e.g. the Top button)
+   already set their own inline box-shadow, which would otherwise win. */
+:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px #111111 !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  /* Most buttons/links below already set background-color, border, or
+     text-decoration via inline styles (the app's existing pattern), which
+     otherwise out-ranks a plain CSS rule targeting the same property.
+     !important is used narrowly, only on these hover-only overrides -
+     never on base/non-hover styling. */
+
+  /* Active/current items keep a dark hover (not the light-gray default)
+     so their white inline text stays readable instead of going
+     near-invisible on a light background. */
+  .headerNav button:hover:not([aria-current]) {
+    background-color: #f2f2f2 !important;
+    border-color: #bbbbbb !important;
+    transform: translateY(-1px);
+  }
+
+  .headerNav button[aria-current]:hover {
+    background-color: #2a2a2a !important;
+    transform: translateY(-1px);
+  }
+
+  .ctaButtonDark:hover {
+    background-color: #2a2a2a !important;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18) !important;
+    transform: translateY(-1px);
+  }
+
+  .ctaButtonWhite:hover {
+    background-color: #f0f0f0 !important;
+    transform: translateY(-1px);
+  }
+
+  .ctaButtonGhost:hover {
+    background-color: rgba(255, 255, 255, 0.22) !important;
+    transform: translateY(-1px);
+  }
+
+  .contactLink:hover {
+    text-decoration: underline !important;
+  }
+
+  .trainingQuickNav a:hover {
+    background-color: #f2f2f2 !important;
+    border-color: #bbbbbb !important;
+  }
+
+  .progressSelectorRow a:hover:not([aria-current]) {
+    background-color: #f2f2f2 !important;
+    border-color: #bbbbbb !important;
+  }
+
+  .progressSelectorRow a[aria-current]:hover {
+    background-color: #2a2a2a !important;
+    border-color: #2a2a2a !important;
+  }
+}
